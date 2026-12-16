@@ -17,7 +17,7 @@
   --max-width: 1160px;
   --transition: 0.25s ease;
 }
-/* navbar */
+
 .navbar {
   position: fixed;
   top: 0;
@@ -31,7 +31,7 @@
 
 .navbar.scrolled {
   padding: 1rem 0;
-  background-color: rgba(8, 9, 11, 0.85);
+  background-color: rgba(2, 9, 11, 0.85);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -46,7 +46,7 @@
 .brand-name {
   font-size: 1.1rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0em;
   color: var(--text-almond);
 }
 
@@ -138,4 +138,102 @@ a {
   text-transform: uppercase;
   color: var(--accent-purple);
   margin-bottom: 0.85rem;
+}
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 7rem 0 4rem;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  gap: 4rem;
+}
+
+.hero-copy h1 {
+  font-size: clamp(2.4rem, 4.3vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text-almond);
+  margin-bottom: 1.35rem;
+}
+
+.hero-subtitle {
+  font-size: 1.05rem;
+  color: var(--text-turtle);
+  max-width: 440px;
+  margin-bottom: 2.25rem;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hero-media {
+  border-radius: var(--radius-media);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.hero-media img {
+  width: 120%;
+  height: 120%;
+  object-fit: cover;
+  aspect-ratio: 3 / 2;
+  filter: grayscale(67%) sepia(10%) contrast(1.04) brightness(0.92);
+}
+.btn-primary {
+  --bs-btn-bg: var(--accent-purple);
+  --bs-btn-color: var(--text-on-accent);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-bg: var(--accent-purple-hover);
+  --bs-btn-hover-color: var(--text-on-accent);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-bg: var(--accent-purple);
+  --bs-btn-active-color: var(--text-on-accent);
+  font-size: 1rem;
+  font-weight: 500;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary-outline {
+  --bs-btn-bg: transparent;
+  --bs-btn-color: var(--text-almond);
+  --bs-btn-border-color: var(--border-vulcan);
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-hover-color: var(--text-almond);
+  --bs-btn-hover-border-color: var(--text-almond);
+  --bs-btn-active-bg: transparent;
+  --bs-btn-active-color: var(--text-almond);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.btn-primary-outline:hover {
+  transform: translateY(-1px);
+}
+.btn-secondary-outline {
+  --bs-btn-bg: transparent;
+  --bs-btn-color: var(--text-almond);
+  --bs-btn-border-color: var(--border-vulcan);
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-hover-color: var(--text-almond);
+  --bs-btn-hover-border-color: var(--text-almond);
+  --bs-btn-active-bg: transparent;
+  --bs-btn-active-color: var(--text-almond);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
 }
