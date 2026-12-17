@@ -144,15 +144,16 @@ body {
 }
 
 .service-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-vulcan);
-  border-radius: var(--radius-card);
-  padding: 2rem;
+  --bs-card-bg: var(--bg-card);
+  --bs-card-border-color: var(--border-vulcan);
+  --bs-card-border-radius: var(--radius-card);
+  --bs-card-spacer-x: 2rem;
+  --bs-card-spacer-y: 2rem;
   transition: border-color var(--transition), transform var(--transition);
 }
 
 .service-card:hover {
-  border-color: #7357A6;
+  --bs-card-border-color: #8568BC;
   transform: translateY(-2px);
 }
 
@@ -163,16 +164,15 @@ body {
   margin-bottom: 1.15rem;
 }
 
-.service-card h3 {
+.service-card .card-title {
   font-size: 1.1rem;
   font-weight: 600;
   color: var(--text-almond);
   margin-bottom: 0.5rem;
 }
 
-.service-card p {
+.service-card .card-text {
   font-size: 0.92rem;
   color: var(--text-turtle);
-  margin-bottom: 0;
   max-width: 440px;
 }
