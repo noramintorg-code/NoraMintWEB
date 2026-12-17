@@ -129,3 +129,50 @@ body {
   font-weight: 500;
   transition: background-color var(--transition), transform var(--transition), color var(--transition), border-color var(--transition);
 }
+.section-border {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.services {
+  padding: 5.5rem 0;
+}
+
+.section-title {
+  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  letter-spacing: -0.025em;
+  color: var(--text-almond);
+}
+
+.service-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-vulcan);
+  border-radius: var(--radius-card);
+  padding: 2rem;
+  transition: border-color var(--transition), transform var(--transition);
+}
+
+.service-card:hover {
+  border-color: #7357A6;
+  transform: translateY(-2px);
+}
+
+.service-icon {
+  display: inline-block;
+  font-size: 1.5rem;
+  color: var(--accent-purple);
+  margin-bottom: 1.15rem;
+}
+
+.service-card h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-almond);
+  margin-bottom: 0.5rem;
+}
+
+.service-card p {
+  font-size: 0.92rem;
+  color: var(--text-turtle);
+  margin-bottom: 0;
+  max-width: 440px;
+}
