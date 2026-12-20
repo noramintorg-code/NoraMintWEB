@@ -5,25 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Noramint</title>
 
-  
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-
-  
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
 
-
   <nav class="navbar navbar-expand-lg navbar-dark fixed-top py-2" id="navbar">
-  <div class="container-fluid px-4 px-lg-5">
+    <div class="container-fluid px-4 px-lg-5">
       <a class="navbar-brand fw-semibold brand-name" href="#inicio">Noramint</a>
-
 
       <button
         class="navbar-toggler border-0 shadow-none"
@@ -37,7 +31,6 @@
         <span class="navbar-toggler-icon"></span>
       </button>
 
-      
       <div class="collapse navbar-collapse" id="navMenu">
         <ul class="navbar-nav ms-auto gap-lg-4 mt-3 mt-lg-0">
           <li class="nav-item">
@@ -50,7 +43,7 @@
             <a class="nav-link" href="#portafolio">Portafolio</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="#nosotros">Nosotros</a>
+            <a class="nav-link" href="#contacto">Contacto</a>
           </li>
         </ul>
       </div>
@@ -58,11 +51,9 @@
   </nav>
 
   <main>
-   
     <section class="hero" id="inicio">
       <div class="container">
         <div class="row align-items-center g-5">
-          
           <div class="col-lg-6 reveal">
             <span class="eyebrow d-inline-block mb-3">TECNOLOGÍA &amp; DESARROLLO</span>
             <h1 class="hero-title fw-bold mb-4">
@@ -81,7 +72,6 @@
             </div>
           </div>
 
-          
           <div class="col-lg-6 reveal">
             <div class="hero-media overflow-hidden">
               <img
@@ -94,19 +84,15 @@
         </div>
       </div>
     </section>
-  </main>
 
-  <section class="services section-border" id="servicios">
+    <section class="services section-border" id="servicios">
       <div class="container">
-        <!-- Encabezado -->
         <div class="mb-5 reveal">
-          <span class="eyebrow d-inline-block mb-2"> SERVICIOS</span>
+          <span class="eyebrow d-inline-block mb-2">SERVICIOS</span>
           <h2 class="section-title fw-semibold">Soluciones</h2>
         </div>
 
-        
         <div class="row g-4">
-          <!-- Tarjeta 1 -->
           <div class="col-lg-8 reveal">
             <article class="service-card h-100">
               <i class="bi bi-code-slash service-icon"></i>
@@ -115,7 +101,6 @@
             </article>
           </div>
 
-          <!-- Tarjeta 2 -->
           <div class="col-lg-4 reveal">
             <article class="service-card h-100">
               <i class="bi bi-grid service-icon"></i>
@@ -124,7 +109,6 @@
             </article>
           </div>
 
-          <!-- Tarjeta 3 -->
           <div class="col-lg-4 reveal">
             <article class="service-card h-100">
               <i class="bi bi-gear service-icon"></i>
@@ -133,7 +117,6 @@
             </article>
           </div>
 
-          <!-- Tarjeta 4 -->
           <div class="col-lg-8 reveal">
             <article class="service-card h-100">
               <i class="bi bi-headphones service-icon"></i>
@@ -145,13 +128,56 @@
       </div>
     </section>
 
-          <!-- RESEÑAS -->
+    <section class="portfolio-section section-border" id="portafolio">
+      <div class="container">
+        <div class="mb-5 reveal">
+          <span class="eyebrow d-inline-block mb-2">PORTAFOLIO</span>
+          <h2 class="section-title fw-semibold mb-0">Proyectos recientes</h2>
+        </div>
 
+        <div class="row g-4" id="portfolioGrid">
+          <div class="col-12 reveal">
+            <div class="portfolio-empty text-center">
+              <i class="bi bi-images portfolio-empty-icon"></i>
+              <p class="portfolio-empty-title mb-1">Aún no hay proyectos publicados</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="trust-band section-border" id="portafolio">
+    <div class="modal fade" id="proyectoModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content portfolio-modal">
+          <div class="modal-header border-0 pb-0">
+            <div>
+              <span class="eyebrow d-block mb-1" id="modalProyectoCategoria">SERVICIO</span>
+              <h3 class="modal-title fs-5 fw-semibold" id="modalProyectoTitulo">Título del proyecto</h3>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body pt-3">
+            <div class="portfolio-modal-img mb-3">
+              <img src="" alt="" id="modalProyectoImg" class="img-fluid w-100" />
+            </div>
+            <p class="portfolio-modal-desc mb-3" id="modalProyectoDesc"></p>
+            <div class="d-flex flex-wrap gap-2" id="modalProyectoTags"></div>
+          </div>
+          <div class="modal-footer border-0 pt-0 justify-content-between">
+            <a href="#" target="_blank" rel="noopener" class="btn btn-secondary-outline rounded-pill px-3 py-2 d-none" id="modalProyectoUrl">
+              Ver sitio en vivo <i class="bi bi-box-arrow-up-right ms-1"></i>
+            </a>
+            <a href="cotizar.html" class="btn btn-primary rounded-pill px-4 py-2 ms-auto" id="modalProyectoCotizar">
+              Quiero algo similar <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="trust-band section-border" id="resenas">
       <div class="container">
         <div class="row align-items-center g-5">
-
           <div class="col-lg-6 reveal">
             <div class="row g-4">
               <div class="col-4">
@@ -180,7 +206,7 @@
                     Sin testimonio cargado.
                   </p>
                   <footer class="testimonial-author" id="testimonioAutor">
-                    — 
+                    —
                   </footer>
                 </div>
               </div>
@@ -190,6 +216,72 @@
       </div>
     </section>
 
+    <section class="cta-section">
+      <div class="container">
+        <div class="cta-box text-center reveal">
+          <span class="eyebrow d-inline-block mb-2">EMPECEMOS</span>
+          <h2 class="section-title fw-bold mb-3">¿Listo para darle forma a tu proyecto?</h2>
+          <p class="cta-subtitle mx-auto mb-4">
+            Cuéntanos qué necesitas construir o automatizar. Revisamos tu idea y te enviamos una cotización a la medida sin compromiso.
+          </p>
+          <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="cotizaciones.html" class="btn btn-primary rounded-pill px-4 py-2">
+              Solicitar Cotización <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+            <a href="#servicios" class="btn btn-secondary-outline rounded-pill px-4 py-2">
+              Explorar servicios
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer section-border" id="contacto">
+    <div class="container">
+      <div class="row g-4 pb-5">
+        <div class="col-lg-4">
+          <a href="#inicio" class="brand-name text-decoration-none d-inline-block mb-2">Noramint</a>
+          <p class="footer-desc mb-0">
+            Impulsamos negocios a través de la tecnología, el diseño y el desarrollo a la medida.
+          </p>
+        </div>
+
+        <div class="col-6 col-lg-2">
+          <h4 class="footer-heading">Empresa</h4>
+          <ul class="footer-links">
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#servicios">Servicios</a></li>
+            <li><a href="#portafolio">Portafolio</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <h4 class="footer-heading">Soluciones</h4>
+          <ul class="footer-links">
+            <li><a href="cotizar.html?servicio=Desarrollo+Web">Desarrollo Web</a></li>
+            <li><a href="cotizar.html?servicio=Sistemas+Empresariales">Sistemas Empresariales</a></li>
+            <li><a href="cotizar.html?servicio=Automatizaci%C3%B3n+Digital">Automatización Digital</a></li>
+            <li><a href="cotizar.html?servicio=Servicios+Tecnol%C3%B3gicos">Servicios Tecnológicos</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-3">
+          <h4 class="footer-heading">Contacto</h4>
+          <ul class="footer-links">
+            <li><a href="mailto:contacto@noramint.com">contacto@noramint.com</a></li>
+            <li><a href="cotizar.html">Solicitar cotización</a></li>
+            <li><span>Veracruz, México</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom d-flex flex-wrap justify-content-between align-items-center gap-2 pt-4">
+        <p class="mb-0">© 2026 Noramint. Todos los derechos reservados.</p>
+        <p class="mb-0">Tecnología &amp; Desarrollo</p>
+      </div>
+    </div>
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/script.js"></script>

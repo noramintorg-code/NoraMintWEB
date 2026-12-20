@@ -10,12 +10,11 @@
   --accent-purple: #7357A6;
   --accent-purple-hover: #8568BC;
   --text-on-accent: #F2EFE9;
-
   --radius-card: 12px;
   --radius-media: 14px;
-  --radius-pill: 9999px;
   --transition: 0.25s ease;
 }
+
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg-raven);
@@ -24,6 +23,8 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
+
+/* navbar */
 .navbar {
   background-color: transparent;
   transition: padding var(--transition), background-color var(--transition), backdrop-filter var(--transition);
@@ -64,8 +65,10 @@ body {
     margin-top: 0.75rem;
   }
 }
+
+/* hero(inicio) */
 .hero {
-  padding: 9rem 0 4.5rem; 
+  padding: 9rem 0 4.5rem;
 }
 
 .eyebrow {
@@ -103,6 +106,8 @@ body {
   aspect-ratio: 3 / 2;
   filter: grayscale(67%) sepia(10%) contrast(1.04) brightness(0.92);
 }
+
+/* botones */
 .btn-primary {
   --bs-btn-bg: var(--accent-purple);
   --bs-btn-color: var(--text-on-accent);
@@ -116,6 +121,7 @@ body {
   font-weight: 500;
   transition: background-color var(--transition), transform var(--transition);
 }
+
 .btn-secondary-outline {
   --bs-btn-bg: var(--bg-card);
   --bs-btn-color: var(--text-turtle);
@@ -129,6 +135,8 @@ body {
   font-weight: 500;
   transition: background-color var(--transition), transform var(--transition), color var(--transition), border-color var(--transition);
 }
+
+/* servicios */
 .section-border {
   border-top: 1px solid var(--border-subtle);
 }
@@ -143,67 +151,6 @@ body {
   color: var(--text-almond);
 }
 
-.service-card {
-  --bs-card-bg: var(--bg-card);
-  --bs-card-border-color: var(--border-vulcan);
-  --bs-card-border-radius: var(--radius-card);
-  --bs-card-spacer-x: 2rem;
-  --bs-card-spacer-y: 2rem;
-  transition: border-color var(--transition), transform var(--transition);
-}
-
-.service-card:hover {
-  --bs-card-border-color: #8568BC;
-  transform: translateY(-2px);
-}
-
-.service-icon {
-  display: inline-block;
-  font-size: 1.5rem;
-  color: var(--accent-purple);
-  margin-bottom: 1.15rem;
-}
-
-.service-card .card-title {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-almond);
-  margin-bottom: 0.5rem;
-}
-
-.service-card .card-text {
-  font-size: 0.92rem;
-  color: var(--text-turtle);
-  max-width: 440px;
-}
-.trust-band {
-  background-color: var(--bg-band);
-  border-bottom: 1px solid var(--border-subtle);
-  padding: 4.5rem 0;
-}
-
-.stat-number {
-  font-size: clamp(1.75rem, 3vw, 2.35rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--text-almond);
-  line-height: 1.1;
-  margin-bottom: 0.45rem;
-}
-
-.stat-label {
-  font-size: 0.82rem;
-  color: var(--text-turtle);
-  line-height: 1.4;
-}
-.quote-mark {
-  font-size: 2.8rem;
-  font-weight: 700;
-  line-height: 0.8;
-  color: var(--accent-purple);
-  flex-shrink: 0;
-  margin-top: 0.15rem;
-}
 .service-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-vulcan);
@@ -225,6 +172,131 @@ body {
   margin-bottom: 1.15rem;
 }
 
+.service-card h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-almond);
+  margin-bottom: 0.5rem;
+}
+
+.service-card p {
+  font-size: 0.92rem;
+  color: var(--text-turtle);
+  margin-bottom: 0;
+  max-width: 440px;
+}
+
+/* PORTAFOLIO */
+.portfolio-section {
+  padding: 5.5rem 0;
+}
+
+.portfolio-empty {
+  background-color: var(--bg-card);
+  border: 1px dashed var(--border-vulcan);
+  border-radius: var(--radius-card);
+  padding: 3.5rem 1.5rem;
+}
+
+.portfolio-empty-icon {
+  display: inline-block;
+  font-size: 1.75rem;
+  color: var(--accent-purple);
+  margin-bottom: 0.75rem;
+}
+
+.portfolio-empty-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-almond);
+}
+
+/* Tarjeta clickeable */
+.portfolio-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-vulcan);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color var(--transition), transform var(--transition);
+}
+
+.portfolio-card:hover {
+  border-color: var(--accent-purple-hover);
+  transform: translateY(-3px);
+}
+
+.portfolio-thumb {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.portfolio-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.portfolio-card:hover .portfolio-thumb img {
+  transform: scale(1.04);
+}
+
+.portfolio-info {
+  padding: 1.25rem 1.35rem;
+}
+
+.portfolio-cat {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-purple-hover);
+}
+
+.portfolio-title {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--text-almond);
+  margin: 0.25rem 0 0;
+}
+
+/* Modal oscuro de detalle */
+.portfolio-modal {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-vulcan);
+  border-radius: var(--radius-media);
+  color: var(--text-almond);
+}
+
+.portfolio-modal-img {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.portfolio-modal-img img {
+  max-height: 380px;
+  object-fit: cover;
+}
+
+.portfolio-modal-desc {
+  font-size: 0.92rem;
+  color: var(--text-turtle);
+  line-height: 1.65;
+}
+
+.portfolio-tag {
+  font-size: 0.76rem;
+  color: var(--text-almond);
+  background-color: var(--bg-raven);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+}
+
+/* reseñas */
 .trust-band {
   background-color: var(--bg-band);
   border-bottom: 1px solid var(--border-subtle);
@@ -246,7 +318,11 @@ body {
   line-height: 1.4;
 }
 
-.testimonial-card {
+.card.testimonial-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-vulcan);
+  border-radius: var(--radius-card);
+  color: var(--text-almond);
   --bs-card-bg: var(--bg-card);
   --bs-card-border-color: var(--border-vulcan);
   --bs-card-border-radius: var(--radius-card);
@@ -263,13 +339,135 @@ body {
   margin-top: 0.15rem;
 }
 
-.testimonial-text {
+.testimonial-card .testimonial-text {
   font-size: 0.94rem;
   color: var(--text-almond);
   line-height: 1.65;
 }
 
-.testimonial-author {
+.testimonial-card .testimonial-author {
   font-size: 0.82rem;
   color: var(--text-turtle);
+}
+
+/* cta cierre */
+.cta-section {
+  padding: 3.5rem 0 5.5rem;
+}
+
+.cta-box {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-vulcan);
+  border-radius: var(--radius-media);
+  padding: 4rem 2rem;
+}
+
+.cta-subtitle {
+  font-size: 0.96rem;
+  color: var(--text-turtle);
+  max-width: 520px;
+}
+
+/* footer */
+.site-footer {
+  background-color: var(--bg-band);
+  padding: 4rem 0 2.5rem;
+}
+
+.footer-desc {
+  font-size: 0.88rem;
+  color: var(--text-turtle);
+  max-width: 280px;
+}
+
+.footer-heading {
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-almond);
+  margin-bottom: 1rem;
+}
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+}
+
+.footer-links a,
+.footer-links span {
+  color: var(--text-turtle);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.footer-links a:hover {
+  color: var(--text-almond);
+}
+
+.footer-bottom {
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  color: var(--text-turtle);
+}
+
+/* animaciones scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px) scale(0.98);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.row > .reveal:nth-child(2) { transition-delay: 0.12s; }
+.row > .reveal:nth-child(3) { transition-delay: 0.22s; }
+.row > .reveal:nth-child(4) { transition-delay: 0.32s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+
+
+/* ajustes para telefono */
+@media (max-width: 575.98px) {
+  .hero {
+    padding: 6.5rem 0 3rem;
+  }
+
+  .hero-title {
+    font-size: 2.15rem;
+  }
+
+  .services,
+  .portfolio-section {
+    padding: 3.75rem 0;
+  }
+
+  .service-card {
+    padding: 1.5rem;
+  }
+
+  .cta-box {
+    padding: 2.75rem 1.35rem;
+  }
+
+  .trust-band {
+    padding: 3.5rem 0;
+  }
 }
