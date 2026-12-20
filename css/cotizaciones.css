@@ -1,0 +1,209 @@
+/* =========================================
+   PALETA OFICIAL NORAMINT
+   ========================================= */
+:root {
+  --bg-raven: #08090B;
+  --bg-band: #0E1013;
+  --bg-card: #101114;
+  --border-vulcan: rgba(67, 67, 65, 0.55);
+  --border-subtle: rgba(67, 67, 65, 0.3);
+  --text-almond: #BDB9A7;
+  --text-turtle: #85887C;
+  --accent-purple: #7357A6;
+  --accent-purple-hover: #8568BC;
+  --text-on-accent: #F2EFE9;
+  --radius-card: 12px;
+  --transition: 0.2s ease;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-raven);
+  color: var(--text-almond);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+
+.navbar.scrolled {
+  background-color: rgba(8, 9, 11, 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.brand-name {
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  color: var(--text-almond) !important;
+}
+
+.eyebrow {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--accent-purple-hover);
+}
+
+.section-title {
+  font-size: clamp(1.85rem, 3vw, 2.5rem);
+  letter-spacing: -0.03em;
+  color: var(--text-on-accent);
+  line-height: 1.15;
+}
+
+
+
+.btn-primary {
+  --bs-btn-bg: var(--accent-purple);
+  --bs-btn-color: var(--text-on-accent);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-bg: var(--accent-purple-hover);
+  --bs-btn-hover-color: var(--text-on-accent);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-bg: var(--accent-purple);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.btn-secondary-outline {
+  --bs-btn-bg: transparent;
+  --bs-btn-color: var(--text-almond);
+  --bs-btn-border-color: var(--border-vulcan);
+  --bs-btn-hover-bg: rgba(255, 255, 255, 0.04);
+  --bs-btn-hover-color: var(--text-on-accent);
+  --bs-btn-hover-border-color: var(--text-almond);
+  font-size: 0.84rem;
+}
+
+
+.quote-section {
+  padding: 6.5rem 0 4.5rem;
+}
+
+.quote-disclaimer {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 1rem 1.15rem;
+  font-size: 0.86rem;
+  color: var(--text-turtle);
+  line-height: 1.55;
+}
+
+.quote-disclaimer strong {
+  color: var(--text-almond);
+  font-weight: 600;
+}
+
+.quote-disclaimer-icon {
+  color: var(--accent-purple-hover);
+  font-size: 1.1rem;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+}
+
+.quote-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.quote-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.step-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-purple-hover);
+  background-color: rgba(115, 87, 166, 0.14);
+  border: 1px solid rgba(115, 87, 166, 0.35);
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+  flex-shrink: 0;
+}
+
+.step-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-almond);
+  margin-bottom: 0.15rem;
+}
+
+.step-desc {
+  font-size: 0.84rem;
+  color: var(--text-turtle);
+}
+
+/* Tarjeta y campos del formulario */
+.quote-card {
+  --bs-card-bg: var(--bg-card);
+  --bs-card-border-color: var(--border-vulcan);
+  --bs-card-border-radius: var(--radius-card);
+  --bs-card-spacer-x: 2rem;
+  --bs-card-spacer-y: 2rem;
+}
+
+.quote-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-almond);
+  margin-bottom: 0.4rem;
+}
+
+.quote-input {
+  background-color: var(--bg-raven);
+  border: 1px solid var(--border-vulcan);
+  color: var(--text-almond);
+  font-size: 0.9rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+}
+
+.quote-input::placeholder {
+  color: rgba(133, 136, 124, 0.65);
+}
+
+.quote-input:focus {
+  background-color: var(--bg-raven);
+  border-color: var(--accent-purple);
+  color: var(--text-on-accent);
+  box-shadow: 0 0 0 0.2rem rgba(115, 87, 166, 0.22);
+}
+
+/* Flecha clara para el select en modo oscuro */
+.form-select.quote-input {
+  color-scheme: dark;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23BDB9A7' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+.quote-hint {
+  color: var(--text-turtle);
+}
+
+/* Alertas de estado */
+.quote-alert {
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  font-size: 0.86rem;
+}
+
+.quote-alert-success {
+  background-color: rgba(110, 219, 159, 0.12);
+  border: 1px solid rgba(110, 219, 159, 0.35);
+  color: #6EDB9F;
+}
+
+.quote-alert-warning {
+  background-color: rgba(217, 168, 78, 0.12);
+  border: 1px solid rgba(217, 168, 78, 0.35);
+  color: #E8C57B;
+}
+
+.quote-alert-error {
+  background-color: rgba(229, 122, 122, 0.12);
+  border: 1px solid rgba(229, 122, 122, 0.35);
+  color: #E57A7A;
+}

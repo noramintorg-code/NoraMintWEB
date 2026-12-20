@@ -196,6 +196,55 @@ body {
   color: var(--text-turtle);
   line-height: 1.4;
 }
+.quote-mark {
+  font-size: 2.8rem;
+  font-weight: 700;
+  line-height: 0.8;
+  color: var(--accent-purple);
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+.service-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-vulcan);
+  border-radius: var(--radius-card);
+  padding: 2rem;
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+.service-card:hover {
+  border-color: var(--accent-purple-hover);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.service-icon {
+  display: inline-block;
+  font-size: 1.5rem;
+  color: var(--accent-purple);
+  margin-bottom: 1.15rem;
+}
+
+.trust-band {
+  background-color: var(--bg-band);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 4.5rem 0;
+}
+
+.stat-number {
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-almond);
+  line-height: 1.1;
+  margin-bottom: 0.45rem;
+}
+
+.stat-label {
+  font-size: 0.82rem;
+  color: var(--text-turtle);
+  line-height: 1.4;
+}
 
 .testimonial-card {
   --bs-card-bg: var(--bg-card);
