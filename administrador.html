@@ -26,7 +26,6 @@
         <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#adminSidebar" aria-label="Cerrar"></button>
       </div>
 
-    
       <!-- Navegación -->
       <nav class="sidebar-nav">
         <span class="nav-label">Plataforma</span>
@@ -40,11 +39,11 @@
         <button class="sidebar-link" data-view="proyectos">
           <i class="bi bi-briefcase"></i> Proyectos
         </button>
-        <button class="sidebar-link" data-view="soporte">
-          <i class="bi bi-life-preserver"></i> Portafolio
+        <button class="sidebar-link" data-view="portafolio">
+          <i class="bi bi-images"></i> Portafolio
         </button>
-        <button class="sidebar-link" data-view="soporte">
-          <i class="bi bi-life-preserver"></i> Reseñas
+        <button class="sidebar-link" data-view="resenas">
+          <i class="bi bi-star"></i> Reseñas
         </button>
         <button class="sidebar-link" data-view="soporte">
           <i class="bi bi-life-preserver"></i> Soporte
@@ -91,12 +90,11 @@
           </button>
           <h1 class="page-title mb-0" id="viewTitle">Dashboard</h1>
         </div>
-
       </header>
 
       <main class="admin-content">
 
-        <!-- VISTA 1 DASHBOARD -->
+        <!-- VISTA 1: DASHBOARD -->
         <section class="admin-view active" id="view-dashboard">
 
           <!-- Fila 1: 3 Tarjetas KPI -->
@@ -206,29 +204,103 @@
           </div>
         </section>
 
-        <!--  VISTA 2 COTIZACIONES-->
+        <!-- VISTA 2: COTIZACIONES -->
         <section class="admin-view" id="view-cotizaciones">
+
+          <!-- 4 Cards de estado (clickeables para filtrar la tabla) -->
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3">
+              <div class="n-card stat-filter-card h-100" data-filter="Pendiente" role="button" tabindex="0">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="n-card-label">Pendientes</span>
+                  <i class="bi bi-clock-history card-icon-pendiente"></i>
+                </div>
+                <div class="kpi-number" id="countPendientes">0</div>
+                <span class="kpi-compare">Por revisar</span>
+              </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+              <div class="n-card stat-filter-card h-100" data-filter="En proceso" role="button" tabindex="0">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="n-card-label">En proceso</span>
+                  <i class="bi bi-arrow-repeat card-icon-proceso"></i>
+                </div>
+                <div class="kpi-number" id="countProceso">0</div>
+                <span class="kpi-compare">En seguimiento</span>
+              </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+              <div class="n-card stat-filter-card h-100" data-filter="Aceptada" role="button" tabindex="0">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="n-card-label">Aceptadas</span>
+                  <i class="bi bi-check-circle card-icon-aceptada"></i>
+                </div>
+                <div class="kpi-number" id="countAceptadas">0</div>
+                <span class="kpi-compare">Atendidas / Cerradas</span>
+              </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+              <div class="n-card stat-filter-card h-100" data-filter="Rechazada" role="button" tabindex="0">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="n-card-label">Rechazadas</span>
+                  <i class="bi bi-x-circle card-icon-rechazada"></i>
+                </div>
+                <div class="kpi-number" id="countRechazadas">0</div>
+                <span class="kpi-compare">Descartadas</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Buscador, filtros y tabla -->
           <div class="n-card">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-              <span class="n-card-label">Bandeja de cotizaciones</span>
-              <select class="form-select form-select-sm n-input w-auto" id="filtroEstatus">
-                <option value="Todos">Todos los estatus</option>
-                <option value="Nuevo">Nuevo</option>
-                <option value="Contactado">Contactado</option>
-                <option value="Propuesta">Propuesta</option>
-                <option value="Ganado">Ganado</option>
-              </select>
+            <div class="row g-2 align-items-center mb-3">
+              <div class="col-lg-5">
+                <div class="search-input-wrap">
+                  <i class="bi bi-search"></i>
+                  <input
+                    type="text"
+                    class="form-control form-control-sm n-input ps-4"
+                    id="buscadorCotizaciones"
+                    placeholder="Buscar por cliente, proyecto o teléfono..."
+                    autocomplete="off"
+                  />
+                </div>
+              </div>
+
+              <div class="col-6 col-lg-3">
+                <select class="form-select form-select-sm n-input" id="filtroFecha">
+                  <option value="todas">Cualquier fecha</option>
+                  <option value="hoy">Hoy</option>
+                  <option value="7dias">Últimos 7 días</option>
+                  <option value="mes">Este mes</option>
+                </select>
+              </div>
+
+              <div class="col-6 col-lg-2">
+                <select class="form-select form-select-sm n-input" id="ordenFecha">
+                  <option value="reciente">Más reciente</option>
+                  <option value="antigua">Más antigua</option>
+                </select>
+              </div>
+
+              <div class="col-lg-2 text-lg-end">
+                <button class="btn btn-noramint-outline btn-sm w-100 d-none" id="btnLimpiarFiltro">
+                  Ver todas
+                </button>
+              </div>
             </div>
 
             <div class="table-responsive">
               <table class="table table-noramint align-middle mb-0">
                 <thead>
                   <tr>
-                    <th>Cliente / Empresa</th>
-                    <th>Correo</th>
-                    <th>Servicio</th>
+                    <th>Cliente</th>
+                    <th>Proyecto</th>
                     <th>Fecha</th>
-                    <th>Estatus</th>
+                    <th>Estado</th>
                     <th class="text-end">Acción</th>
                   </tr>
                 </thead>
@@ -238,12 +310,90 @@
           </div>
         </section>
 
-       
+        <!-- VISTA 3: PROYECTOS -->
         <section class="admin-view" id="view-proyectos">
-          <div class="row g-3" id="gridProyectos"></div>
+
+  <!-- 3 Cards de estado (clickeables para filtrar) -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="n-card proyecto-filter-card h-100" data-proyecto-filter="En curso" role="button" tabindex="0">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="n-card-label">En curso</span>
+          <i class="bi bi-code-slash card-icon-proceso"></i>
+        </div>
+        <div class="kpi-number" id="countProyCurso">0</div>
+        <span class="kpi-compare">En desarrollo activo</span>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="n-card proyecto-filter-card h-100" data-proyecto-filter="Pendiente" role="button" tabindex="0">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="n-card-label">Pendientes</span>
+          <i class="bi bi-hourglass-split card-icon-pendiente"></i>
+        </div>
+        <div class="kpi-number" id="countProyPendientes">0</div>
+        <span class="kpi-compare">Por iniciar</span>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="n-card proyecto-filter-card h-100" data-proyecto-filter="Entregado" role="button" tabindex="0">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="n-card-label">Entregados</span>
+          <i class="bi bi-check2-all card-icon-aceptada"></i>
+        </div>
+        <div class="kpi-number" id="countProyEntregados">0</div>
+        <span class="kpi-compare">Finalizados</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de proyectos -->
+  <div class="n-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <span class="n-card-label d-block">Listado de proyectos</span>
+        <small class="text-turtle">Haz clic en cualquier proyecto para abrir su bitácora de cambios y actualizaciones.</small>
+      </div>
+      <button class="btn btn-noramint-outline btn-sm d-none" id="btnLimpiarFiltroProy">
+        Ver todos
+      </button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-noramint align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Número</th>
+            <th>Categoría</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="tablaProyectos"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+        <!-- VISTA 4: PORTAFOLIO -->
+        <section class="admin-view" id="view-portafolio">
+          <div class="n-card">
+            <span class="n-card-label d-block mb-2">Gestión de Portafolio</span>
+            <p class="small text-turtle mb-0">Aquí podrás subir las imágenes y proyectos que se muestran en el sitio público.</p>
+          </div>
         </section>
 
-     
+        <!-- VISTA 5: RESEÑAS -->
+        <section class="admin-view" id="view-resenas">
+          <div class="n-card">
+            <span class="n-card-label d-block mb-2">Gestión de Reseñas</span>
+            <p class="small text-turtle mb-0">Aquí podrás administrar los testimonios de tus clientes.</p>
+          </div>
+        </section>
+
+        <!-- VISTA 6: SOPORTE -->
         <section class="admin-view" id="view-soporte">
           <div class="n-card">
             <span class="n-card-label d-block mb-3">Tickets de soporte</span>
@@ -263,7 +413,7 @@
           </div>
         </section>
 
-      
+        <!-- VISTA 7: CONFIGURACIÓN -->
         <section class="admin-view" id="view-configuracion">
           <div class="n-card" style="max-width: 560px;">
             <span class="n-card-label d-block mb-3">Conexión con Base de Datos</span>
@@ -282,8 +432,146 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <script src="js/admin.js"></script>
+  <!-- MODAL: DETALLE Y GESTIÓN DE COTIZACIÓN -->
+  <div class="modal fade" id="modalDetalleCotizacion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content n-modal">
+        <div class="modal-header border-bottom border-secondary-subtle">
+          <div>
+            <span class="n-card-label d-block">Detalle de solicitud</span>
+            <h5 class="modal-title fs-6 fw-semibold mt-1 mb-0" id="modalTituloCliente">Cliente</h5>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="status-pill" id="modalEstadoBadge">Pendiente</span>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+        </div>
+
+        <div class="modal-body d-flex flex-column gap-4">
+          <!-- Datos del cliente -->
+          <div>
+            <h6 class="modal-section-title">Datos del cliente</h6>
+            <div class="row g-3 modal-info-box">
+              <div class="col-md-4">
+                <span class="info-label">Nombre</span>
+                <div class="info-value" id="modalNombre">—</div>
+              </div>
+              <div class="col-md-4">
+                <span class="info-label">Teléfono</span>
+                <div class="info-value" id="modalTelefono">—</div>
+              </div>
+              <div class="col-md-4">
+                <span class="info-label">Correo</span>
+                <div class="info-value text-break" id="modalCorreo">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Datos del proyecto -->
+          <div>
+            <h6 class="modal-section-title">Proyecto</h6>
+            <div class="modal-info-box d-flex flex-column gap-2">
+              <div>
+                <span class="info-label">Categoría</span>
+                <div class="info-value" id="modalCategoria">—</div>
+              </div>
+              <div>
+                <span class="info-label">Descripción</span>
+                <p class="info-desc mb-0" id="modalDescripcion">—</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gestión de proyecto -->
+          <div>
+            <h6 class="modal-section-title">Gestión de proyecto</h6>
+            <div class="d-flex flex-wrap gap-2" id="modalAccionesGestion">
+              <a href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm rounded-pill px-3" id="btnWhatsapp">
+                <i class="bi bi-whatsapp me-1"></i> Responder por WhatsApp
+              </a>
+              <div class="d-flex flex-wrap gap-2" id="modalBotonesEstado"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL: DETALLE DE PROYECTO Y BITÁCORA (TO-DO DE CAMBIOS) -->
+<div class="modal fade" id="modalDetalleProyecto" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content n-modal">
+      <div class="modal-header border-bottom border-secondary-subtle">
+        <div>
+          <span class="n-card-label d-block" id="proyModalCategoria">CATEGORÍA</span>
+          <h5 class="modal-title fs-6 fw-semibold mt-1 mb-0" id="proyModalCliente">Cliente</h5>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <!-- Cambiar estado del proyecto directamente -->
+          <select class="form-select form-select-sm n-input w-auto" id="proyModalEstado">
+            <option value="Pendiente">Pendiente</option>
+            <option value="En curso">En curso</option>
+            <option value="Entregado">Entregado</option>
+          </select>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+      </div>
+
+      <div class="modal-body d-flex flex-column gap-4">
+        <!-- Resumen del proyecto -->
+        <div class="modal-info-box">
+          <div class="row g-3 mb-2">
+            <div class="col-md-6">
+              <span class="info-label">Número de contacto</span>
+              <div class="info-value" id="proyModalTelefono">—</div>
+            </div>
+            <div class="col-md-6">
+              <span class="info-label">Fecha de ingreso</span>
+              <div class="info-value" id="proyModalFecha">—</div>
+            </div>
+          </div>
+          <div>
+            <span class="info-label">Descripción del proyecto</span>
+            <p class="info-desc mb-0" id="proyModalDescripcion">—</p>
+          </div>
+        </div>
+
+        <!-- Sección To-Do / Bitácora de cambios y actualizaciones -->
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="modal-section-title mb-0">Cambios y actualizaciones</h6>
+            <span class="small text-turtle" id="proyContadorTareas">0 registros</span>
+          </div>
+
+          <!-- Formulario para agregar nuevo comentario/actualización -->
+          <form id="formNuevoComentario" class="d-flex gap-2 mb-3">
+            <input
+              type="text"
+              class="form-control form-control-sm n-input"
+              id="inputNuevoComentario"
+              placeholder="Ej. Se ajustó el diseño del navbar, se conectó el formulario..."
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="btn btn-noramint btn-sm px-3 text-nowrap">
+              <i class="bi bi-plus-lg me-1"></i> Agregar
+            </button>
+          </form>
+
+          <!-- Lista de comentarios (To-Do editable) -->
+          <div class="todo-list d-flex flex-column gap-2" id="listaComentariosProyecto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/admin-cotizaciones.js"></script>
+<script src="js/proyectos.js"></script>
+<script src="js/portafolio.js"></script>
+<script src="js/resenas.js"></script>
+<script src="js/soporte.js"></script>
 </body>
 </html>

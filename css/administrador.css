@@ -573,3 +573,232 @@ body {
   color: var(--text-turtle);
   background-color: rgba(133, 136, 124, 0.12);
 }
+
+/* =========================================
+   CARDS DE FILTRO Y BUSCADOR DE COTIZACIONES
+   ========================================= */
+.stat-filter-card {
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.stat-filter-card:hover {
+  border-color: rgba(189, 185, 167, 0.4);
+  transform: translateY(-2px);
+}
+
+.stat-filter-card.active-filter {
+  border-color: #7357A6;
+  background-color: rgba(115, 87, 166, 0.1);
+}
+
+.card-icon-pendiente { color: #E8C57B; font-size: 1.15rem; }
+.card-icon-proceso   { color: #8568BC; font-size: 1.15rem; }
+.card-icon-aceptada  { color: #6EDB9F; font-size: 1.15rem; }
+.card-icon-rechazada { color: #E57A7A; font-size: 1.15rem; }
+
+.search-input-wrap {
+  position: relative;
+}
+
+.search-input-wrap i {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #85887C;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+/* Badges de estado */
+.status-pill {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.status-Pendiente {
+  background-color: rgba(217, 168, 78, 0.14);
+  color: #E8C57B;
+  border: 1px solid rgba(217, 168, 78, 0.35);
+}
+
+.status-En-proceso {
+  background-color: rgba(115, 87, 166, 0.18);
+  color: #B49CE6;
+  border: 1px solid rgba(115, 87, 166, 0.45);
+}
+
+.status-Aceptada {
+  background-color: rgba(110, 219, 159, 0.14);
+  color: #6EDB9F;
+  border: 1px solid rgba(110, 219, 159, 0.35);
+}
+
+.status-Rechazada {
+  background-color: rgba(229, 122, 122, 0.14);
+  color: #E57A7A;
+  border: 1px solid rgba(229, 122, 122, 0.35);
+}
+
+/* Modal de detalle */
+.modal-section-title {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #85887C;
+  margin-bottom: 0.6rem;
+}
+
+.modal-info-box {
+  background-color: #08090B;
+  border: 1px solid rgba(67, 67, 65, 0.35);
+  border-radius: 10px;
+  padding: 1rem;
+  margin: 0;
+}
+
+.info-label {
+  display: block;
+  font-size: 0.74rem;
+  color: #85887C;
+  margin-bottom: 0.2rem;
+}
+
+.info-value {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #BDB9A7;
+}
+
+.info-desc {
+  font-size: 0.88rem;
+  color: #BDB9A7;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+/* Botones de acción en tabla y modal */
+.btn-whatsapp {
+  background-color: rgba(37, 211, 102, 0.15);
+  border: 1px solid rgba(37, 211, 102, 0.4);
+  color: #6EDB9F;
+}
+.btn-whatsapp:hover {
+  background-color: rgba(37, 211, 102, 0.25);
+  color: #F2EFE9;
+}
+
+.btn-aceptar-soft {
+  background-color: rgba(110, 219, 159, 0.12);
+  border: 1px solid rgba(110, 219, 159, 0.35);
+  color: #6EDB9F;
+}
+.btn-aceptar-soft:hover {
+  background-color: rgba(110, 219, 159, 0.25);
+  color: #F2EFE9;
+}
+
+.btn-rechazar-soft {
+  background-color: rgba(229, 122, 122, 0.12);
+  border: 1px solid rgba(229, 122, 122, 0.35);
+  color: #E57A7A;
+}
+.btn-rechazar-soft:hover {
+  background-color: rgba(229, 122, 122, 0.25);
+  color: #F2EFE9;
+}
+
+/* =========================================
+   MÓDULO DE PROYECTOS Y TO-DO DE CAMBIOS
+   ========================================= */
+.proyecto-filter-card {
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.proyecto-filter-card:hover {
+  border-color: rgba(189, 185, 167, 0.4);
+  transform: translateY(-2px);
+}
+
+.proyecto-filter-card.active-filter {
+  border-color: #7357A6;
+  background-color: rgba(115, 87, 166, 0.1);
+}
+
+.proyecto-row {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.proyecto-row:hover td {
+  background-color: rgba(115, 87, 166, 0.08);
+}
+
+.desc-truncate {
+  max-width: 280px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Badges de estado de proyectos */
+.status-En-curso {
+  background-color: rgba(115, 87, 166, 0.18);
+  color: #B49CE6;
+  border: 1px solid rgba(115, 87, 166, 0.45);
+}
+
+.status-Entregado {
+  background-color: rgba(110, 219, 159, 0.14);
+  color: #6EDB9F;
+  border: 1px solid rgba(110, 219, 159, 0.35);
+}
+
+/* Lista de comentarios / To-Do en el modal */
+.todo-item {
+  background-color: #08090B;
+  border: 1px solid rgba(67, 67, 65, 0.4);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  transition: border-color 0.2s ease;
+}
+
+.todo-item:hover {
+  border-color: rgba(189, 185, 167, 0.35);
+}
+
+.todo-item.is-done {
+  opacity: 0.65;
+}
+
+.todo-item.is-done .todo-text {
+  text-decoration: line-through;
+  color: #85887C;
+}
+
+.todo-check {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: #7357A6;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.todo-text {
+  font-size: 0.88rem;
+  color: #BDB9A7;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.todo-meta {
+  font-size: 0.72rem;
+  color: #85887C;
+}
