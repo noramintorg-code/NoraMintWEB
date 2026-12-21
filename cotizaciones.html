@@ -16,22 +16,20 @@
 <body>
 
   <!-- NAVBAR SIMPLIFICADO -->
-  <nav class="navbar navbar-expand-lg navbar-dark fixed-top py-2 scrolled" id="navbar">
-    <div class="container">
+  <nav class="navbar navbar-dark fixed-top py-2 scrolled" id="navbar">
+    <div class="container px-3 px-sm-4">
       <a class="navbar-brand fw-semibold brand-name" href="index.html">Noramint</a>
 
-      <div class="ms-auto">
-        <a href="index.html" class="btn btn-secondary-outline btn-sm rounded-pill px-3">
-          <i class="bi bi-arrow-left me-1"></i> Volver al inicio
-        </a>
-      </div>
+      <a href="index.html" class="btn btn-secondary-outline btn-sm rounded-pill px-3">
+        <i class="bi bi-arrow-left me-1"></i> Volver al inicio
+      </a>
     </div>
   </nav>
 
   <!-- APARTADO DE COTIZACIÓN -->
   <main class="quote-section">
-    <div class="container">
-      <div class="row g-5 align-items-start">
+    <div class="container px-3 px-sm-4">
+      <div class="row g-4 g-lg-5 align-items-start">
 
         <!-- COLUMNA IZQUIERDA: TÍTULO, DISCLAIMER Y PROCESO -->
         <div class="col-lg-5">
@@ -83,7 +81,7 @@
                 <div class="row g-3">
 
                   <!-- Nombre(s) -->
-                  <div class="col-md-6">
+                  <div class="col-12 col-sm-6">
                     <label for="nombres" class="form-label quote-label">Nombre(s) *</label>
                     <input
                       type="text"
@@ -96,7 +94,7 @@
                   </div>
 
                   <!-- Apellido(s) -->
-                  <div class="col-md-6">
+                  <div class="col-12 col-sm-6">
                     <label for="apellidos" class="form-label quote-label">Apellido(s) *</label>
                     <input
                       type="text"
@@ -109,7 +107,7 @@
                   </div>
 
                   <!-- Número de teléfono -->
-                  <div class="col-md-6">
+                  <div class="col-12 col-sm-6">
                     <label for="telefono" class="form-label quote-label">Número de teléfono *</label>
                     <input
                       type="tel"
@@ -122,7 +120,7 @@
                   </div>
 
                   <!-- Correo electrónico -->
-                  <div class="col-md-6">
+                  <div class="col-12 col-sm-6">
                     <label for="correo" class="form-label quote-label">Correo electrónico *</label>
                     <input
                       type="email"
@@ -134,7 +132,7 @@
                     />
                   </div>
 
-                  <!-- Servicio de interés (conecta con tus filtros del panel admin) -->
+                  <!-- Servicio de interés -->
                   <div class="col-12">
                     <label for="servicio" class="form-label quote-label">Tipo de solución</label>
                     <select class="form-select quote-input" id="servicio" name="servicio">
@@ -144,18 +142,20 @@
                       <option value="Servicios Tecnológicos">Servicios Tecnológicos / Soporte</option>
                     </select>
                   </div>
-<!-- Nombre del proyecto -->
-<div class="col-12">
-  <label for="nombreProyecto" class="form-label quote-label">Nombre del proyecto *</label>
-  <input
-    type="text"
-    class="form-control quote-input"
-    id="nombreProyecto"
-    name="nombreProyecto"
-    placeholder="Ej. Tienda online de ropa, Sistema de inventarios..."
-    required
-  />
-</div>
+
+                  <!-- Nombre del proyecto -->
+                  <div class="col-12">
+                    <label for="nombreProyecto" class="form-label quote-label">Nombre del proyecto *</label>
+                    <input
+                      type="text"
+                      class="form-control quote-input"
+                      id="nombreProyecto"
+                      name="nombreProyecto"
+                      placeholder="Ej. Tienda online de ropa, Sistema de inventarios..."
+                      required
+                    />
+                  </div>
+
                   <!-- Descripción del proyecto -->
                   <div class="col-12">
                     <label for="descripcion" class="form-label quote-label">Descripción del proyecto *</label>
@@ -173,8 +173,8 @@
                   <div class="col-12 d-none" id="formFeedback"></div>
 
                   <!-- Botón de envío -->
-                  <div class="col-12 pt-2 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                    <span class="small quote-hint">* Campos obligatorios</span>
+                  <div class="col-12 pt-2 d-flex flex-column-reverse flex-sm-row align-items-sm-center justify-content-between gap-3">
+                    <span class="small quote-hint text-center text-sm-start">* Campos obligatorios</span>
                     <button type="submit" class="btn btn-primary rounded-pill px-4 py-2" id="btnEnviar">
                       Enviar solicitud <i class="bi bi-arrow-right ms-1"></i>
                     </button>

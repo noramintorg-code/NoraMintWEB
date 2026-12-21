@@ -22,6 +22,7 @@ body {
   color: var(--text-almond);
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 
@@ -173,7 +174,6 @@ body {
   box-shadow: 0 0 0 0.2rem rgba(115, 87, 166, 0.22);
 }
 
-/* Flecha clara para el select en modo oscuro */
 .form-select.quote-input {
   color-scheme: dark;
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23BDB9A7' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
@@ -206,4 +206,61 @@ body {
   background-color: rgba(229, 122, 122, 0.12);
   border: 1px solid rgba(229, 122, 122, 0.35);
   color: #E57A7A;
+}
+/* ADAPTACIÓN CELULARES */
+
+
+@media (max-width: 991.98px) {
+  .quote-section {
+    padding: 5.5rem 0 3.75rem;
+  }
+
+  .quote-card {
+    --bs-card-spacer-x: 1.65rem;
+    --bs-card-spacer-y: 1.65rem;
+  }
+
+  .quote-steps {
+    gap: 0.9rem;
+  }
+}
+
+
+@media (max-width: 767.98px) {
+  .quote-section {
+    padding: 5.25rem 0 3rem;
+  }
+
+  .section-title {
+    font-size: clamp(1.6rem, 5vw, 2.1rem);
+  }
+
+  .quote-disclaimer {
+    padding: 0.9rem 1rem;
+    font-size: 0.84rem;
+  }
+}
+
+
+@media (max-width: 575.98px) {
+  .quote-section {
+    padding: 4.75rem 0 2.5rem;
+  }
+
+  .quote-card {
+    --bs-card-spacer-x: 1.2rem;
+    --bs-card-spacer-y: 1.35rem;
+  }
+
+  .quote-input,
+  .form-select.quote-input {
+    font-size: 16px;
+    padding: 0.7rem 0.85rem;
+  }
+
+  #btnEnviar {
+    width: 100%;
+    padding-top: 0.72rem !important;
+    padding-bottom: 0.72rem !important;
+  }
 }

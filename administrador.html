@@ -461,12 +461,19 @@
 </section>
 
         <!-- VISTA 5: RESEÑAS -->
-        <section class="admin-view" id="view-resenas">
-          <div class="n-card">
-            <span class="n-card-label d-block mb-2">Gestión de Reseñas</span>
-            <p class="small text-turtle mb-0">Aquí podrás administrar los testimonios de tus clientes.</p>
-          </div>
-        </section>
+     <section class="admin-view" id="view-resenas">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h2 class="h5 fw-semibold mb-1">Reseñas de clientes</h2>
+      <p class="small text-turtle mb-0">Aprueba las reseñas que envían tus clientes para mostrarlas en tu sitio.</p>
+    </div>
+    <button class="btn btn-noramint btn-sm rounded-pill px-3 py-2" id="btnCopiarLinkResena">
+      <i class="bi bi-link-45deg me-1"></i> Copiar link para clientes
+    </button>
+  </div>
+
+  <div class="row g-3" id="gridResenasAdmin"></div>
+</section>
 
         <!-- VISTA 6: SOPORTE -->
         <section class="admin-view" id="view-soporte">
