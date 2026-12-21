@@ -1,6 +1,4 @@
-// =========================================
-// MÓDULO: PROYECTOS Y BITÁCORA (TO-DO LIST)
-// =========================================
+
 let filtroProyectoActivo = 'Todos';
 let proyectoActualId = null;
 let comentarioEditandoId = null;

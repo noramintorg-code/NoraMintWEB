@@ -1,6 +1,4 @@
-// =========================================
-// FORMULARIO PÚBLICO DE COTIZACIÓN (cotizaciones.html)
-// =========================================
+
 const STORAGE_KEY = 'noramint_cotizaciones';
 const API_BASE_URL = ''; // Ej. 'http://localhost:3000/api'
 

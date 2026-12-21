@@ -1,6 +1,4 @@
-// =========================================
-// CONFIGURACIÓN Y ESTADO GLOBAL DEL PANEL
-// =========================================
+
 const API_BASE_URL = ''; // Ej. 'http://localhost:3000/api'
 const STORAGE_KEY = 'noramint_cotizaciones';
 const STORAGE_KEY_PROYECTOS = 'noramint_proyectos';
@@ -18,9 +16,7 @@ let tabActiva = 'estatus';
 let solicitudesChart = null;
 let serviciosChart = null;
 
-// =========================================
-// NAVEGACIÓN ENTRE VISTAS (SIDEBAR)
-// =========================================
+
 const titulos = {
   dashboard: 'Dashboard',
   cotizaciones: 'Cotizaciones',
@@ -56,9 +52,7 @@ document.querySelectorAll('[data-view]').forEach((el) => {
   el.addEventListener('click', () => cambiarVista(el.dataset.view));
 });
 
-// =========================================
-// LECTURA, GUARDADO Y UTILIDADES COMPARTIDAS
-// =========================================
+
 function cargarCotizacionesLocal() {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
@@ -149,9 +143,7 @@ async function cargarDatos() {
   renderizarTodo();
 }
 
-// =========================================
-// DASHBOARD (KPIs, BARRA SEGMENTADA Y GRÁFICAS)
-// =========================================
+
 function renderizarKPIs() {
   const lista = state.cotizaciones;
   const total = lista.length;
@@ -291,9 +283,7 @@ function inicializarGraficas() {
   }
 }
 
-// =========================================
-// COORDINADOR GENERAL Y ARRANQUE
-// =========================================
+
 function renderizarTodo() {
   renderizarKPIs();
   renderizarGestionSegmentada();

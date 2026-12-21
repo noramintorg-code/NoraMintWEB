@@ -1,6 +1,3 @@
-// =========================================
-// MÓDULO: COTIZACIONES (PANEL ADMIN)
-// =========================================
 let filtroEstadoActivo = 'Todas';
 let cotizacionActualId = null;
 
