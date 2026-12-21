@@ -368,7 +368,7 @@
             <th>Cliente</th>
             <th>Número</th>
             <th>Categoría</th>
-            <th>Descripción</th>
+            <th>Nombre del proyecto</th>
             <th>Estado</th>
           </tr>
         </thead>
@@ -377,13 +377,88 @@
     </div>
   </div>
 </section>
-        <!-- VISTA 4: PORTAFOLIO -->
-        <section class="admin-view" id="view-portafolio">
-          <div class="n-card">
-            <span class="n-card-label d-block mb-2">Gestión de Portafolio</span>
-            <p class="small text-turtle mb-0">Aquí podrás subir las imágenes y proyectos que se muestran en el sitio público.</p>
-          </div>
-        </section>
+
+<!-- VISTA 4: PORTAFOLIO -->
+<section class="admin-view" id="view-portafolio">
+
+  <!-- Encabezado, métricas y botón de agregar -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <p class="small text-turtle mb-0">Gestiona los proyectos que se muestran en el sitio público</p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <div class="port-metrics-bar d-flex flex-wrap align-items-center">
+        <div class="port-metric-item">
+          <span class="port-metric-label">Total</span>
+          <strong class="port-metric-val" id="portCountTotal">0</strong>
+        </div>
+        <div class="port-metric-item">
+          <span class="port-metric-label"><i class="dot-pub"></i> Publicados</span>
+          <strong class="port-metric-val" id="portCountPublicados">0</strong>
+        </div>
+        <div class="port-metric-item">
+          <span class="port-metric-label"><i class="dot-ocu"></i> Ocultos</span>
+          <strong class="port-metric-val" id="portCountOcultos">0</strong>
+        </div>
+        <div class="port-metric-item">
+          <span class="port-metric-label">Categorías</span>
+          <strong class="port-metric-val" id="portCountCategorias">0</strong>
+        </div>
+      </div>
+
+      <button class="btn btn-noramint btn-sm rounded-pill px-3 py-2" id="btnNuevoPortafolio">
+        <i class="bi bi-plus-lg me-1"></i> Agregar al portafolio
+      </button>
+    </div>
+  </div>
+
+  <!-- Barra de búsqueda y filtros -->
+  <div class="n-card mb-4">
+    <div class="row g-2 align-items-center">
+      <div class="col-lg-5">
+        <div class="search-input-wrap">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            class="form-control form-control-sm n-input ps-4"
+            id="buscadorPortafolio"
+            placeholder="Buscar proyecto por nombre o tecnología..."
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <select class="form-select form-select-sm n-input" id="filtroCatPortafolio">
+          <option value="Todas">Categoría: Todas</option>
+          <option value="Desarrollo Web">Desarrollo Web</option>
+          <option value="Sistemas Empresariales">Sistemas Empresariales</option>
+          <option value="Automatización Digital">Automatización Digital</option>
+          <option value="Servicios Tecnológicos">Servicios Tecnológicos</option>
+        </select>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <select class="form-select form-select-sm n-input" id="filtroEstadoPortafolio">
+          <option value="Todos">Estado: Todos</option>
+          <option value="Publicado">Publicados</option>
+          <option value="Oculto">Ocultos</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-lg-2">
+        <select class="form-select form-select-sm n-input" id="ordenPortafolio">
+          <option value="reciente">Más reciente</option>
+          <option value="antiguo">Más antiguo</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cuadrícula de tarjetas (3 columnas) -->
+  <div class="row g-3" id="gridPortafolioAdmin"></div>
+</section>
 
         <!-- VISTA 5: RESEÑAS -->
         <section class="admin-view" id="view-resenas">
@@ -471,9 +546,15 @@
           <div>
             <h6 class="modal-section-title">Proyecto</h6>
             <div class="modal-info-box d-flex flex-column gap-2">
-              <div>
-                <span class="info-label">Categoría</span>
-                <div class="info-value" id="modalCategoria">—</div>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <span class="info-label">Categoría</span>
+                  <div class="info-value" id="modalCategoria">—</div>
+                </div>
+                <div class="col-md-6">
+                  <span class="info-label">Nombre del proyecto</span>
+                  <div class="info-value" id="modalNombreProyecto">—</div>
+                </div>
               </div>
               <div>
                 <span class="info-label">Descripción</span>
@@ -517,14 +598,18 @@
       </div>
 
       <div class="modal-body d-flex flex-column gap-4">
-        <!-- Resumen del proyecto -->
-        <div class="modal-info-box">
-          <div class="row g-3 mb-2">
-            <div class="col-md-6">
+       
+        <div class="modal-info-box d-flex flex-column gap-2">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <span class="info-label">Nombre del proyecto</span>
+              <div class="info-value" id="proyModalNombre">—</div>
+            </div>
+            <div class="col-md-4">
               <span class="info-label">Número de contacto</span>
               <div class="info-value" id="proyModalTelefono">—</div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
               <span class="info-label">Fecha de ingreso</span>
               <div class="info-value" id="proyModalFecha">—</div>
             </div>
@@ -565,6 +650,86 @@
   </div>
 </div>
 
+<!-- MODAL: AGREGAR / EDITAR PROYECTO DE PORTAFOLIO -->
+<div class="modal fade" id="modalPortafolio" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content n-modal">
+      <div class="modal-header border-bottom border-secondary-subtle">
+        <div>
+          <span class="n-card-label d-block">Sitio público</span>
+          <h5 class="modal-title fs-6 fw-semibold mt-1 mb-0" id="modalPortafolioTitulo">Agregar al portafolio</h5>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <form id="formPortafolio">
+        <div class="modal-body d-flex flex-column gap-3">
+          <input type="hidden" id="portEditId" />
+
+          <div class="row g-3">
+            <div class="col-md-7">
+              <label class="form-label small text-turtle">Título del proyecto *</label>
+              <input type="text" class="form-control form-control-sm n-input" id="portTitulo" placeholder="Ej. E-Commerce Nexa" required />
+            </div>
+            <div class="col-md-5">
+              <label class="form-label small text-turtle">Categoría / Servicio *</label>
+              <select class="form-select form-select-sm n-input" id="portServicio" required>
+                <option value="Desarrollo Web">Desarrollo Web</option>
+                <option value="Sistemas Empresariales">Sistemas Empresariales</option>
+                <option value="Automatización Digital">Automatización Digital</option>
+                <option value="Servicios Tecnológicos">Servicios Tecnológicos</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Imagen: subir archivo o pegar URL -->
+          <div>
+            <label class="form-label small text-turtle">Imagen de portada *</label>
+            <div class="row g-2 align-items-center">
+              <div class="col-md-6">
+                <input type="file" class="form-control form-control-sm n-input" id="portImagenFile" accept="image/*" />
+              </div>
+              <div class="col-md-6">
+                <input type="text" class="form-control form-control-sm n-input" id="portImagenUrl" placeholder="O pega una ruta/URL (ej. img/proyecto1.png)" />
+              </div>
+            </div>
+            <div class="port-img-preview mt-2 d-none" id="portPreviewWrap">
+              <img src="" alt="Vista previa" id="portPreviewImg" />
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label small text-turtle">Descripción *</label>
+            <textarea class="form-control form-control-sm n-input" id="portDescripcion" rows="3" placeholder="Describe brevemente qué se construyó y qué problema resuelve..." required></textarea>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-7">
+              <label class="form-label small text-turtle">Tecnologías (separadas por coma)</label>
+              <input type="text" class="form-control form-control-sm n-input" id="portTecnologias" placeholder="Ej. Bootstrap, Node.js, MySQL" />
+            </div>
+            <div class="col-md-5">
+              <label class="form-label small text-turtle">URL del sitio en vivo (opcional)</label>
+              <input type="url" class="form-control form-control-sm n-input" id="portUrlDemo" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="form-check form-switch mt-1">
+            <input class="form-check-input" type="checkbox" id="portPublicado" checked />
+            <label class="form-check-label small text-turtle" for="portPublicado">
+              Visible en el sitio público (Publicado)
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer border-top border-secondary-subtle">
+          <button type="button" class="btn btn-noramint-outline btn-sm rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-noramint btn-sm rounded-pill px-4" id="btnGuardarPortafolio">Guardar proyecto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="js/admin.js"></script>

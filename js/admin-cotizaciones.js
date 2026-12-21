@@ -41,6 +41,7 @@ function renderizarTablaCotizaciones() {
       (c) =>
         (c.cliente || '').toLowerCase().includes(texto) ||
         (c.proyecto || '').toLowerCase().includes(texto) ||
+        (c.nombreProyecto || '').toLowerCase().includes(texto) ||
         (c.telefono || '').toLowerCase().includes(texto)
     );
   }
@@ -135,20 +136,28 @@ window.abrirModalCotizacion = function (id) {
 
   cotizacionActualId = id;
 
-  document.getElementById('modalTituloCliente').textContent = item.cliente;
-  document.getElementById('modalNombre').textContent = item.cliente;
-  document.getElementById('modalTelefono').textContent = item.telefono || 'Sin teléfono';
-  document.getElementById('modalCorreo').textContent = item.correo || 'Sin correo';
-  document.getElementById('modalCategoria').textContent = item.proyecto;
-  document.getElementById('modalDescripcion').textContent = item.descripcion || 'Sin descripción.';
+  const setTxt = (elId, val) => {
+    const el = document.getElementById(elId);
+    if (el) el.textContent = val;
+  };
+
+  setTxt('modalTituloCliente', item.cliente);
+  setTxt('modalNombre', item.cliente);
+  setTxt('modalTelefono', item.telefono || 'Sin teléfono');
+  setTxt('modalCorreo', item.correo || 'Sin correo');
+  setTxt('modalCategoria', item.proyecto);
+  setTxt('modalNombreProyecto', item.nombreProyecto || 'Sin nombre');
+  setTxt('modalDescripcion', item.descripcion || 'Sin descripción.');
 
   const telLimpio = (item.telefono || '').replace(/\D/g, '');
   const mensajeWA = encodeURIComponent(
-    `Hola ${item.cliente}, te contactamos de Noramint respecto a tu solicitud de cotización para ${item.proyecto}.`
+    `Hola ${item.cliente}, te contactamos de Noramint respecto a tu solicitud de cotización para ${item.nombreProyecto || item.proyecto}.`
   );
   const btnWA = document.getElementById('btnWhatsapp');
-  btnWA.href = telLimpio ? `https://wa.me/${telLimpio}?text=${mensajeWA}` : '#';
-  btnWA.classList.toggle('disabled', !telLimpio);
+  if (btnWA) {
+    btnWA.href = telLimpio ? `https://wa.me/${telLimpio}?text=${mensajeWA}` : '#';
+    btnWA.classList.toggle('disabled', !telLimpio);
+  }
 
   actualizarBotonesModal(item);
 
@@ -158,10 +167,13 @@ window.abrirModalCotizacion = function (id) {
 
 function actualizarBotonesModal(item) {
   const badge = document.getElementById('modalEstadoBadge');
-  badge.textContent = item.estado;
-  badge.className = `status-pill ${claseEstado(item.estado)}`;
+  if (badge) {
+    badge.textContent = item.estado;
+    badge.className = `status-pill ${claseEstado(item.estado)}`;
+  }
 
   const contenedor = document.getElementById('modalBotonesEstado');
+  if (!contenedor) return;
 
   if (item.estado === 'En proceso') {
     contenedor.innerHTML = `

@@ -21,6 +21,7 @@ function crearProyectoDesdeCotizacion(cotizacion) {
     cliente: cotizacion.cliente,
     telefono: cotizacion.telefono || 'Sin número',
     categoria: cotizacion.proyecto,
+    nombreProyecto: cotizacion.nombreProyecto || 'Sin nombre',
     descripcion: cotizacion.descripcion || 'Sin descripción',
     estado: 'Pendiente',
     fechaInicio: new Date().toISOString(),
@@ -77,7 +78,7 @@ function renderizarProyectos() {
         <td class="text-turtle">${escaparHTML(p.telefono)}</td>
         <td class="text-turtle">${escaparHTML(p.categoria)}</td>
         <td>
-          <div class="desc-truncate text-turtle">${escaparHTML(p.descripcion)}</div>
+          <div class="desc-truncate fw-medium">${escaparHTML(p.nombreProyecto || 'Sin nombre')}</div>
         </td>
         <td>
           <div class="d-flex align-items-center justify-content-between gap-2">
@@ -112,12 +113,20 @@ window.abrirModalProyecto = function (id) {
   proyectoActualId = id;
   comentarioEditandoId = null;
 
-  document.getElementById('proyModalCategoria').textContent = proyecto.categoria;
-  document.getElementById('proyModalCliente').textContent = proyecto.cliente;
-  document.getElementById('proyModalTelefono').textContent = proyecto.telefono;
-  document.getElementById('proyModalFecha').textContent = formatearFecha(proyecto.fechaInicio);
-  document.getElementById('proyModalDescripcion').textContent = proyecto.descripcion;
-  document.getElementById('proyModalEstado').value = proyecto.estado;
+  const setTxt = (elId, val) => {
+    const el = document.getElementById(elId);
+    if (el) el.textContent = val;
+  };
+
+  setTxt('proyModalCategoria', proyecto.categoria);
+  setTxt('proyModalCliente', proyecto.cliente);
+  setTxt('proyModalNombre', proyecto.nombreProyecto || 'Sin nombre');
+  setTxt('proyModalTelefono', proyecto.telefono);
+  setTxt('proyModalFecha', formatearFecha(proyecto.fechaInicio));
+  setTxt('proyModalDescripcion', proyecto.descripcion);
+
+  const selectEstado = document.getElementById('proyModalEstado');
+  if (selectEstado) selectEstado.value = proyecto.estado;
 
   renderizarComentariosProyecto(proyecto);
 

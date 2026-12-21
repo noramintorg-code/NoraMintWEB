@@ -4,11 +4,13 @@
 const API_BASE_URL = ''; // Ej. 'http://localhost:3000/api'
 const STORAGE_KEY = 'noramint_cotizaciones';
 const STORAGE_KEY_PROYECTOS = 'noramint_proyectos';
+const STORAGE_KEY_PORTAFOLIO = 'noramint_portafolio';
 
 const state = {
   usuario: null,
   cotizaciones: [],
   proyectos: [],
+  portafolio: [],
   tickets: []
 };
 
@@ -81,6 +83,18 @@ function guardarProyectosLocal(lista) {
   localStorage.setItem(STORAGE_KEY_PROYECTOS, JSON.stringify(lista));
 }
 
+function cargarPortafolioLocal() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY_PORTAFOLIO)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function guardarPortafolioLocal(lista) {
+  localStorage.setItem(STORAGE_KEY_PORTAFOLIO, JSON.stringify(lista));
+}
+
 function formatearFecha(fechaISO) {
   if (!fechaISO) return '—';
   const fecha = new Date(fechaISO);
@@ -101,6 +115,7 @@ async function cargarDatos() {
     if (endpointEl) endpointEl.textContent = 'localStorage (sin BD aún)';
     state.cotizaciones = cargarCotizacionesLocal();
     state.proyectos = cargarProyectosLocal();
+    state.portafolio = cargarPortafolioLocal();
 
     // Sincroniza automáticamente cualquier cotización que ya estuviera Aceptada
     if (typeof crearProyectoDesdeCotizacion === 'function') {
@@ -123,6 +138,7 @@ async function cargarDatos() {
     state.usuario = data.usuario || null;
     state.cotizaciones = data.cotizaciones || [];
     state.proyectos = data.proyectos || [];
+    state.portafolio = data.portafolio || [];
     state.tickets = data.tickets || [];
     if (statusEl) statusEl.textContent = 'Conectada';
   } catch (error) {
@@ -285,13 +301,19 @@ function renderizarTodo() {
   if (typeof actualizarCardsCotizaciones === 'function') actualizarCardsCotizaciones();
   if (typeof renderizarTablaCotizaciones === 'function') renderizarTablaCotizaciones();
   if (typeof renderizarProyectos === 'function') renderizarProyectos();
+  if (typeof renderizarPortafolioAdmin === 'function') renderizarPortafolioAdmin();
   if (typeof renderizarSoporte === 'function') renderizarSoporte();
 }
 
 window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_KEY || e.key === STORAGE_KEY_PROYECTOS) {
+  if (
+    e.key === STORAGE_KEY ||
+    e.key === STORAGE_KEY_PROYECTOS ||
+    e.key === STORAGE_KEY_PORTAFOLIO
+  ) {
     state.cotizaciones = cargarCotizacionesLocal();
     state.proyectos = cargarProyectosLocal();
+    state.portafolio = cargarPortafolioLocal();
     renderizarTodo();
   }
 });

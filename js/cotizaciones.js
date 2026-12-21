@@ -2,7 +2,7 @@
 // FORMULARIO PÚBLICO DE COTIZACIÓN (cotizaciones.html)
 // =========================================
 const STORAGE_KEY = 'noramint_cotizaciones';
-const API_BASE_URL = ''; // Cuando conectes tu BD, pon aquí tu URL (ej. 'http://localhost:3000/api')
+const API_BASE_URL = ''; // Ej. 'http://localhost:3000/api'
 
 const form = document.getElementById('formCotizacionPublica');
 const btnEnviar = document.getElementById('btnEnviar');
@@ -33,6 +33,7 @@ if (form) {
 
     const nombres = document.getElementById('nombres').value.trim();
     const apellidos = document.getElementById('apellidos').value.trim();
+    const inputNombreProyecto = document.getElementById('nombreProyecto');
 
     const nuevaCotizacion = {
       id: Date.now(),
@@ -40,9 +41,10 @@ if (form) {
       telefono: document.getElementById('telefono').value.trim(),
       correo: document.getElementById('correo').value.trim(),
       proyecto: selectServicio.value,
+      nombreProyecto: inputNombreProyecto ? inputNombreProyecto.value.trim() : 'Sin nombre',
       descripcion: document.getElementById('descripcion').value.trim(),
       fecha: new Date().toISOString(),
-      estado: 'Pendiente' // Pendiente | En proceso | Aceptada | Rechazada
+      estado: 'Pendiente'
     };
 
     btnEnviar.disabled = true;
