@@ -471,3 +471,49 @@ body {
     padding: 3.5rem 0;
   }
 }
+.testimonial-card {
+  min-height: 185px;
+  display: flex;
+  justify-content: center;
+}
+
+.testimonial-card .card-body {
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.testimonial-card .card-body > div {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 120px;
+}
+
+#testimonioTexto,
+#testimonioAutor {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  will-change: opacity, transform;
+}
+
+#testimonioTexto {
+  overflow-wrap: anywhere;
+}
+
+/* Estado intermedio al cambiar de reseña */
+.testimonial-card.is-fading #testimonioTexto,
+.testimonial-card.is-fading #testimonioAutor {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+@media (max-width: 575.98px) {
+  .testimonial-card {
+    min-height: 225px;
+  }
+
+  .testimonial-card .card-body > div {
+    min-height: 155px;
+  }
+}
