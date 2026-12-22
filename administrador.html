@@ -496,16 +496,283 @@
         </section>
 
         <!-- VISTA 7: CONFIGURACIÓN -->
+      <!-- VISTA 7: CONFIGURACIÓN -->
         <section class="admin-view" id="view-configuracion">
-          <div class="n-card" style="max-width: 560px;">
-            <span class="n-card-label d-block mb-3">Conexión con Base de Datos</span>
-            <p class="small text-turtle mb-3">
-              Configura la variable <code>API_BASE_URL</code> dentro de <code>js/admin.js</code>
-              para conectar este panel con tu backend y base de datos.
-            </p>
-            <div class="d-flex align-items-center justify-content-between p-2 rounded border border-secondary border-opacity-25">
-              <span class="small text-turtle">Endpoint configurado:</span>
-              <code class="small" id="apiEndpointLabel">No definido</code>
+          <!-- Pestañas internas -->
+          <div class="n-tabs mb-4" id="configTabs" role="tablist">
+            <button class="n-tab active" data-cfg-tab="cuenta"><i class="bi bi-person me-1"></i> Cuenta</button>
+            <button class="n-tab" data-cfg-tab="apariencia"><i class="bi bi-palette me-1"></i> Apariencia</button>
+            <button class="n-tab" data-cfg-tab="empresa"><i class="bi bi-building me-1"></i> Empresa</button>
+            <button class="n-tab" data-cfg-tab="sitio"><i class="bi bi-globe me-1"></i> Sitio Público</button>
+            <button class="n-tab" data-cfg-tab="sistema"><i class="bi bi-hdd me-1"></i> Sistema</button>
+          </div>
+
+          <!-- PESTAÑA 1: CUENTA Y PERFIL -->
+          <div class="cfg-pane active" id="cfg-pane-cuenta">
+            <div class="row g-3">
+              <div class="col-lg-6">
+                <div class="n-card h-100">
+                  <span class="n-card-label d-block mb-3">Perfil del administrador</span>
+                  <form id="formCfgPerfil" class="d-flex flex-column gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="cfg-avatar-preview" id="cfgAvatarPreview">N</div>
+                      <div class="flex-grow-1">
+                        <label class="form-label small text-turtle mb-1">Foto de perfil (JPG / PNG)</label>
+                        <input type="file" class="form-control form-control-sm n-input" id="cfgFotoInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" />
+                      </div>
+                    </div>
+                    <div>
+                      <label class="form-label small text-turtle">Nombre</label>
+                      <input type="text" class="form-control n-input" id="cfgUserName" placeholder="Ej. Noramint Admin" required />
+                    </div>
+                    <div>
+                      <label class="form-label small text-turtle">Rol o puesto</label>
+                      <input type="text" class="form-control n-input" id="cfgUserRole" placeholder="Ej. Administrador" />
+                    </div>
+                    <div>
+                      <label class="form-label small text-turtle">Correo electrónico</label>
+                      <input type="email" class="form-control n-input" id="cfgUserEmail" placeholder="admin@noramint.com" />
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between pt-1">
+                      <span class="small text-success d-none" id="msgPerfilOk"><i class="bi bi-check-circle me-1"></i> Perfil actualizado</span>
+                      <button type="submit" class="btn btn-noramint btn-sm rounded-pill px-4 ms-auto">Guardar perfil</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <div class="col-lg-6">
+                <div class="n-card h-100 d-flex flex-column">
+                  <span class="n-card-label d-block mb-3">Seguridad y sesión</span>
+                  <form id="formCfgPassword" class="d-flex flex-column gap-3">
+                    <div>
+                      <label class="form-label small text-turtle">Contraseña actual</label>
+                      <input type="password" class="form-control n-input" id="cfgPassActual" placeholder="••••••••" required />
+                    </div>
+                    <div>
+                      <label class="form-label small text-turtle">Nueva contraseña</label>
+                      <input type="password" class="form-control n-input" id="cfgPassNueva" placeholder="Mínimo 6 caracteres" minlength="6" required />
+                    </div>
+                    <div>
+                      <label class="form-label small text-turtle">Confirmar nueva contraseña</label>
+                      <input type="password" class="form-control n-input" id="cfgPassConfirmar" placeholder="Repite la nueva contraseña" minlength="6" required />
+                    </div>
+                    <div id="msgPassFeedback" class="small d-none"></div>
+                    <div class="text-end">
+                      <button type="submit" class="btn btn-noramint-outline btn-sm rounded-pill px-4">Actualizar contraseña</button>
+                    </div>
+                  </form>
+
+                  <div class="mt-auto pt-4 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                    <span class="small text-turtle">Sesión local activa</span>
+                    <button type="button" class="btn btn-rechazar-soft btn-sm rounded-pill px-3" id="btnCerrarSesion">
+                      <i class="bi bi-box-arrow-right me-1"></i> Cerrar sesión
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PESTAÑA 2: APARIENCIA Y FESTIVIDADES -->
+          <div class="cfg-pane" id="cfg-pane-apariencia">
+            <div class="n-card">
+              <span class="n-card-label d-block mb-1">Tema estacional</span>
+              <p class="small text-turtle mb-3">
+                Cambia el color de acento en el panel y en tu sitio público manteniendo el estilo oscuro de Noramint.
+              </p>
+
+              <div class="row g-3 mb-4" id="themeSelectorGrid">
+                <div class="col-6 col-md-3">
+                  <div class="theme-option-card" data-theme-value="oficial" role="button" tabindex="0">
+                    <span class="theme-swatch" style="background: #7357A6;"></span>
+                    <div class="fw-medium small">Oficial Noramint</div>
+                    <div class="text-turtle" style="font-size: 0.72rem;">Morado mate</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="theme-option-card" data-theme-value="navidad" role="button" tabindex="0">
+                    <span class="theme-swatch" style="background: #B93838;"></span>
+                    <div class="fw-medium small">Navidad</div>
+                    <div class="text-turtle" style="font-size: 0.72rem;">Rojo invierno</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="theme-option-card" data-theme-value="halloween" role="button" tabindex="0">
+                    <span class="theme-swatch" style="background: #D96B27;"></span>
+                    <div class="fw-medium small">Halloween</div>
+                    <div class="text-turtle" style="font-size: 0.72rem;">Naranja quemado</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="theme-option-card" data-theme-value="anonuevo" role="button" tabindex="0">
+                    <span class="theme-swatch" style="background: #C8A45D;"></span>
+                    <div class="fw-medium small">Año Nuevo</div>
+                    <div class="text-turtle" style="font-size: 0.72rem;">Dorado sobrio</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-top border-secondary border-opacity-25 pt-3">
+                <div class="form-check form-switch mb-3">
+                  <input class="form-check-input" type="checkbox" id="cfgBannerActivo" />
+                  <label class="form-check-label small" for="cfgBannerActivo">Mostrar aviso o banner festivo en la parte superior del sitio público</label>
+                </div>
+                <div class="row g-2 align-items-center">
+                  <div class="col-md-9">
+                    <input type="text" class="form-control form-control-sm n-input" id="cfgBannerTexto" placeholder="Ej. ¡Felices fiestas! Cotiza tu proyecto para arrancar el año." />
+                  </div>
+                  <div class="col-md-3 text-md-end">
+                    <button type="button" class="btn btn-noramint btn-sm rounded-pill px-4 w-100" id="btnGuardarApariencia">Guardar cambios</button>
+                  </div>
+                </div>
+                <span class="small text-success d-none mt-2 d-inline-block" id="msgAparienciaOk"><i class="bi bi-check-circle me-1"></i> Tema aplicado</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PESTAÑA 3: DATOS DE LA EMPRESA Y CONTACTO -->
+          <div class="cfg-pane" id="cfg-pane-empresa">
+            <div class="n-card" style="max-width: 740px;">
+              <span class="n-card-label d-block mb-3">Información pública y WhatsApp</span>
+              <form id="formCfgEmpresa" class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label small text-turtle">Correo público de contacto</label>
+                  <input type="email" class="form-control n-input" id="cfgEmpCorreo" placeholder="contacto@noramint.com" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small text-turtle">Teléfono / WhatsApp</label>
+                  <input type="text" class="form-control n-input" id="cfgEmpTelefono" placeholder="+52 288 000 0000" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small text-turtle">Ubicación (Footer)</label>
+                  <input type="text" class="form-control n-input" id="cfgEmpUbicacion" placeholder="Veracruz, México" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small text-turtle">Enlace a red social principal</label>
+                  <input type="url" class="form-control n-input" id="cfgEmpRedSocial" placeholder="https://instagram.com/noramint" />
+                </div>
+                <div class="col-12">
+                  <label class="form-label small text-turtle">Plantilla de mensaje de WhatsApp (Cotizaciones)</label>
+                  <textarea class="form-control n-input" id="cfgPlantillaWA" rows="3" placeholder="Hola {cliente}, te contactamos de Noramint respecto a tu solicitud de {proyecto}."></textarea>
+                  <span class="text-turtle" style="font-size: 0.72rem;">Variables disponibles: <code>{cliente}</code> y <code>{proyecto}</code></span>
+                </div>
+                <div class="col-12 d-flex align-items-center justify-content-between pt-2">
+                  <span class="small text-success d-none" id="msgEmpresaOk"><i class="bi bi-check-circle me-1"></i> Datos guardados</span>
+                  <button type="submit" class="btn btn-noramint btn-sm rounded-pill px-4 ms-auto">Guardar empresa</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- PESTAÑA 4: CONTROL DEL SITIO PÚBLICO -->
+          <div class="cfg-pane" id="cfg-pane-sitio">
+            <div class="row g-3">
+              <!-- Métricas del sitio público -->
+              <div class="col-lg-6">
+                <div class="n-card h-100">
+                  <span class="n-card-label d-block mb-3">Métricas del sitio público</span>
+                  <form id="formMetricasPublicas" class="d-flex flex-column gap-3">
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" id="cfgProyectosAuto" checked />
+                      <label class="form-check-label small" for="cfgProyectosAuto">Contar proyectos entregados automáticamente</label>
+                    </div>
+                    <div>
+                      <label class="form-label small text-turtle">Proyectos entregados (manual)</label>
+                      <input type="text" class="form-control n-input" id="cfgProyectos" placeholder="Ej. +120" />
+                    </div>
+                    <div class="row g-2">
+                      <div class="col-6">
+                        <label class="form-label small text-turtle">Satisfacción</label>
+                        <input type="text" class="form-control n-input" id="cfgSatisfaccion" placeholder="Ej. 99%" />
+                      </div>
+                      <div class="col-6">
+                        <label class="form-label small text-turtle">Soporte</label>
+                        <input type="text" class="form-control n-input" id="cfgSoporte" placeholder="Ej. 24/7" />
+                      </div>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between pt-1">
+                      <span class="small text-success d-none" id="cfgGuardadoMsg"><i class="bi bi-check-circle me-1"></i> Métricas guardadas</span>
+                      <button type="submit" class="btn btn-noramint btn-sm rounded-pill px-4 ms-auto">Guardar métricas</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Disponibilidad y Cotizaciones -->
+              <div class="col-lg-6">
+                <div class="n-card h-100">
+                  <span class="n-card-label d-block mb-3">Disponibilidad y formulario</span>
+                  <form id="formCfgSitio" class="d-flex flex-column gap-3">
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" id="cfgMantenimiento" />
+                      <label class="form-check-label small" for="cfgMantenimiento">Activar modo mantenimiento en <code>index.html</code></label>
+                    </div>
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" id="cfgPausarCotizaciones" />
+                      <label class="form-check-label small" for="cfgPausarCotizaciones">Pausar recepción de nuevas cotizaciones</label>
+                    </div>
+                    <div>
+                      <label class="form-label small text-turtle">Texto del disclaimer de precios (<code>cotizaciones.html</code>)</label>
+                      <textarea class="form-control n-input" id="cfgDisclaimer" rows="3" placeholder="Cada proyecto es único. El costo y el tiempo de entrega varían según el alcance..."></textarea>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between pt-1">
+                      <span class="small text-success d-none" id="msgSitioOk"><i class="bi bi-check-circle me-1"></i> Cambios guardados</span>
+                      <button type="submit" class="btn btn-noramint btn-sm rounded-pill px-4 ms-auto">Guardar control</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PESTAÑA 5: DATOS, RESPALDO Y SISTEMA -->
+          <div class="cfg-pane" id="cfg-pane-sistema">
+            <div class="row g-3">
+              <div class="col-lg-6">
+                <div class="n-card h-100">
+                  <span class="n-card-label d-block mb-2">Respaldo y almacenamiento local</span>
+                  <p class="small text-turtle mb-3">
+                    Descarga una copia de seguridad de tus cotizaciones, proyectos, portafolio, reseñas y configuración.
+                  </p>
+
+                  <!-- Medidor de espacio -->
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                      <span class="text-turtle">Uso aproximado de <code>localStorage</code></span>
+                      <span id="cfgStorageText">0 KB / 5 MB</span>
+                    </div>
+                    <div class="progress">
+                      <div class="progress-bar" id="cfgStorageBar" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <div class="d-flex flex-wrap gap-2 pt-2">
+                    <button type="button" class="btn btn-noramint btn-sm rounded-pill px-3" id="btnExportarJSON">
+                      <i class="bi bi-download me-1"></i> Exportar respaldo (.json)
+                    </button>
+                    <label class="btn btn-noramint-outline btn-sm rounded-pill px-3 mb-0" role="button">
+                      <i class="bi bi-upload me-1"></i> Importar respaldo
+                      <input type="file" id="inputImportarJSON" accept=".json,application/json" class="d-none" />
+                    </label>
+                  </div>
+                  <div id="msgSistemaFeedback" class="small mt-2 d-none"></div>
+                </div>
+              </div>
+
+              <div class="col-lg-6">
+                <div class="n-card h-100">
+                  <span class="n-card-label d-block mb-3">Conexión con Base de Datos</span>
+                  <p class="small text-turtle mb-3">
+                    Configura la variable <code>API_BASE_URL</code> dentro de <code>js/admin.js</code>
+                    para conectar este panel con tu backend y base de datos.
+                  </p>
+                  <div class="d-flex align-items-center justify-content-between p-2 rounded border border-secondary border-opacity-25">
+                    <span class="small text-turtle">Endpoint configurado:</span>
+                    <code class="small" id="apiEndpointLabel">No definido</code>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -584,6 +851,7 @@
       </div>
     </div>
   </div>
+
   <!-- MODAL: DETALLE DE PROYECTO Y BITÁCORA (TO-DO DE CAMBIOS) -->
 <div class="modal fade" id="modalDetalleProyecto" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
@@ -745,5 +1013,6 @@
 <script src="js/portafolio.js"></script>
 <script src="js/resenas.js"></script>
 <script src="js/soporte.js"></script>
+<script src="js/configuracion.js"></script>
 </body>
 </html>
