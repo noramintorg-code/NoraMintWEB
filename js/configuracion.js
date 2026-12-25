@@ -194,10 +194,8 @@ function initPerfil() {
 // 3. APARIENCIA Y TEMAS ESTACIONALES
 // =========================================
 function aplicarTemaEnDocumento(tema) {
-  if (!tema || tema === 'oficial') {
-    document.documentElement.removeAttribute('data-theme');
-  } else {
-    document.documentElement.setAttribute('data-theme', tema);
+  if (typeof aplicarTema === 'function') {
+    aplicarTema(tema);
   }
 }
 
