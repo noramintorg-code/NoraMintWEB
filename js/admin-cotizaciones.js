@@ -1,3 +1,6 @@
+// =========================================
+// MÓDULO: GESTIÓN DE COTIZACIONES — SUPABASE
+// =========================================
 let filtroEstadoActivo = 'Todas';
 let cotizacionActualId = null;
 
@@ -18,13 +21,9 @@ function renderizarTablaCotizaciones() {
   const tbody = document.getElementById('tablaCotizaciones');
   if (!tbody) return;
 
-  const inputBuscador = document.getElementById('buscadorCotizaciones');
-  const selectFecha = document.getElementById('filtroFecha');
-  const selectOrden = document.getElementById('ordenFecha');
-
-  const texto = inputBuscador ? inputBuscador.value.trim().toLowerCase() : '';
-  const filtroFecha = selectFecha ? selectFecha.value : 'todas';
-  const orden = selectOrden ? selectOrden.value : 'reciente';
+  const texto = (document.getElementById('buscadorCotizaciones')?.value || '').trim().toLowerCase();
+  const filtroFecha = document.getElementById('filtroFecha')?.value || 'todas';
+  const orden = document.getElementById('ordenFecha')?.value || 'reciente';
 
   const ahora = new Date();
   let lista = [...state.cotizaciones];
@@ -38,14 +37,13 @@ function renderizarTablaCotizaciones() {
       (c) =>
         (c.cliente || '').toLowerCase().includes(texto) ||
         (c.proyecto || '').toLowerCase().includes(texto) ||
-        (c.nombreProyecto || '').toLowerCase().includes(texto) ||
         (c.telefono || '').toLowerCase().includes(texto)
     );
   }
 
   if (filtroFecha !== 'todas') {
     lista = lista.filter((c) => {
-      const f = new Date(c.fecha);
+      const f = new Date(c.created_at);
       if (isNaN(f)) return false;
       const diffDias = (ahora - f) / (1000 * 60 * 60 * 24);
       if (filtroFecha === 'hoy') return f.toDateString() === ahora.toDateString();
@@ -56,8 +54,8 @@ function renderizarTablaCotizaciones() {
   }
 
   lista.sort((a, b) => {
-    const fechaA = new Date(a.fecha).getTime() || 0;
-    const fechaB = new Date(b.fecha).getTime() || 0;
+    const fechaA = new Date(a.created_at).getTime() || 0;
+    const fechaB = new Date(b.created_at).getTime() || 0;
     return orden === 'reciente' ? fechaB - fechaA : fechaA - fechaB;
   });
 
@@ -77,7 +75,7 @@ function renderizarTablaCotizaciones() {
       <tr>
         <td class="fw-medium">${c.cliente}</td>
         <td class="text-turtle">${c.proyecto}</td>
-        <td class="text-turtle">${formatearFecha(c.fecha)}</td>
+        <td class="text-turtle">${formatearFecha(c.created_at)}</td>
         <td><span class="status-pill ${claseEstado(c.estado)}">${c.estado}</span></td>
         <td class="text-end">
           <div class="d-inline-flex gap-1">
@@ -90,9 +88,6 @@ function renderizarTablaCotizaciones() {
             <button class="btn btn-sm btn-rechazar-soft" onclick="cambiarEstadoCotizacion(${c.id}, 'Rechazada')" title="Rechazar">
               <i class="bi bi-x-lg"></i>
             </button>
-            <button class="btn btn-sm btn-noramint-outline" onclick="eliminarCotizacion(${c.id})" title="Eliminar">
-              <i class="bi bi-trash"></i>
-            </button>
           </div>
         </td>
       </tr>`
@@ -100,31 +95,36 @@ function renderizarTablaCotizaciones() {
     .join('');
 }
 
-window.cambiarEstadoCotizacion = function (id, nuevoEstado) {
-  const item = state.cotizaciones.find((c) => c.id === id);
-  if (!item) return;
+window.cambiarEstadoCotizacion = async function (id, nuevoEstado) {
+  try {
+    const { error } = await window.sb
+      .from('cotizaciones')
+      .update({ estado: nuevoEstado })
+      .eq('id', id);
 
-  item.estado = nuevoEstado;
-  if (!API_BASE_URL) guardarCotizacionesLocal(state.cotizaciones);
+    if (error) throw error;
 
-  if (nuevoEstado === 'Aceptada' && typeof crearProyectoDesdeCotizacion === 'function') {
-    crearProyectoDesdeCotizacion(item);
-  }
+    await cargarDatos();
 
-  renderizarTodo();
-
-  if (cotizacionActualId === id) {
-    actualizarBotonesModal(item);
+    if (cotizacionActualId === id) {
+      const actualizado = state.cotizaciones.find((c) => c.id === id);
+      if (actualizado) actualizarBotonesModal(actualizado);
+    }
+  } catch (err) {
+    console.error('Error al actualizar cotización:', err);
+    alert('No se pudo actualizar el estado de la cotización.');
   }
 };
 
-window.eliminarCotizacion = function (id) {
-  if (!confirm('¿Seguro que quieres eliminar esta cotización?')) return;
-
-  state.cotizaciones = state.cotizaciones.filter((c) => c.id !== id);
-  if (!API_BASE_URL) guardarCotizacionesLocal(state.cotizaciones);
-
-  renderizarTodo();
+window.eliminarCotizacion = async function (id) {
+  if (!confirm('¿Eliminar esta cotización permanentemente?')) return;
+  try {
+    const { error } = await window.sb.from('cotizaciones').delete().eq('id', id);
+    if (error) throw error;
+    await cargarDatos();
+  } catch (err) {
+    console.error('Error al eliminar cotización:', err);
+  }
 };
 
 window.abrirModalCotizacion = function (id) {
@@ -133,26 +133,24 @@ window.abrirModalCotizacion = function (id) {
 
   cotizacionActualId = id;
 
-  const setTxt = (elId, val) => {
-    const el = document.getElementById(elId);
-    if (el) el.textContent = val;
-  };
-
-  setTxt('modalTituloCliente', item.cliente);
-  setTxt('modalNombre', item.cliente);
-  setTxt('modalTelefono', item.telefono || 'Sin teléfono');
-  setTxt('modalCorreo', item.correo || 'Sin correo');
-  setTxt('modalCategoria', item.proyecto);
-  setTxt('modalNombreProyecto', item.nombreProyecto || 'Sin nombre');
-  setTxt('modalDescripcion', item.descripcion || 'Sin descripción.');
+  document.getElementById('modalTituloCliente').textContent = item.cliente;
+  document.getElementById('modalNombre').textContent = item.cliente;
+  document.getElementById('modalTelefono').textContent = item.telefono || 'Sin teléfono';
+  document.getElementById('modalCorreo').textContent = item.correo || 'Sin correo';
+  document.getElementById('modalCategoria').textContent = item.proyecto;
+  document.getElementById('modalDescripcion').textContent = item.descripcion || 'Sin descripción.';
 
   const telLimpio = (item.telefono || '').replace(/\D/g, '');
-  const mensajeWA = encodeURIComponent(
-    `Hola ${item.cliente}, te contactamos de Noramint respecto a tu solicitud de cotización para ${item.nombreProyecto || item.proyecto}.`
-  );
+  const plantilla =
+    window.noramintConfig?.plantilla_wa ||
+    'Hola {cliente}, te contactamos de Noramint respecto a tu solicitud de cotización para {proyecto}.';
+  const textoWA = plantilla
+    .replaceAll('{cliente}', item.cliente)
+    .replaceAll('{proyecto}', item.proyecto);
+
   const btnWA = document.getElementById('btnWhatsapp');
   if (btnWA) {
-    btnWA.href = telLimpio ? `https://wa.me/${telLimpio}?text=${mensajeWA}` : '#';
+    btnWA.href = telLimpio ? `https://wa.me/${telLimpio}?text=${encodeURIComponent(textoWA)}` : '#';
     btnWA.classList.toggle('disabled', !telLimpio);
   }
 
@@ -164,13 +162,10 @@ window.abrirModalCotizacion = function (id) {
 
 function actualizarBotonesModal(item) {
   const badge = document.getElementById('modalEstadoBadge');
-  if (badge) {
-    badge.textContent = item.estado;
-    badge.className = `status-pill ${claseEstado(item.estado)}`;
-  }
+  badge.textContent = item.estado;
+  badge.className = `status-pill ${claseEstado(item.estado)}`;
 
   const contenedor = document.getElementById('modalBotonesEstado');
-  if (!contenedor) return;
 
   if (item.estado === 'En proceso') {
     contenedor.innerHTML = `
@@ -182,20 +177,17 @@ function actualizarBotonesModal(item) {
       </button>
       <button class="btn btn-rechazar-soft btn-sm rounded-pill px-3" onclick="cambiarEstadoCotizacion(${item.id}, 'Rechazada')">
         <i class="bi bi-x-circle me-1"></i> Rechazar
-      </button>
-    `;
+      </button>`;
   } else if (item.estado === 'Pendiente') {
     contenedor.innerHTML = `
       <button class="btn btn-noramint btn-sm rounded-pill px-3" onclick="cambiarEstadoCotizacion(${item.id}, 'En proceso')">
         <i class="bi bi-play-circle me-1"></i> Marcar en proceso
-      </button>
-    `;
+      </button>`;
   } else {
     contenedor.innerHTML = `
       <button class="btn btn-noramint-outline btn-sm rounded-pill px-3" onclick="cambiarEstadoCotizacion(${item.id}, 'Pendiente')">
         <i class="bi bi-arrow-counterclockwise me-1"></i> Regresar a pendiente
-      </button>
-    `;
+      </button>`;
   }
 }
 
@@ -208,19 +200,17 @@ filterCards.forEach((card) => {
     filtroEstadoActivo = filtroEstadoActivo === estadoClickeado ? 'Todas' : estadoClickeado;
 
     filterCards.forEach((c) => c.classList.toggle('active-filter', c.dataset.filter === filtroEstadoActivo));
-    if (btnLimpiar) btnLimpiar.classList.toggle('d-none', filtroEstadoActivo === 'Todas');
+    btnLimpiar?.classList.toggle('d-none', filtroEstadoActivo === 'Todas');
     renderizarTablaCotizaciones();
   });
 });
 
-if (btnLimpiar) {
-  btnLimpiar.addEventListener('click', () => {
-    filtroEstadoActivo = 'Todas';
-    filterCards.forEach((c) => c.classList.remove('active-filter'));
-    btnLimpiar.classList.add('d-none');
-    renderizarTablaCotizaciones();
-  });
-}
+btnLimpiar?.addEventListener('click', () => {
+  filtroEstadoActivo = 'Todas';
+  filterCards.forEach((c) => c.classList.remove('active-filter'));
+  btnLimpiar.classList.add('d-none');
+  renderizarTablaCotizaciones();
+});
 
 document.getElementById('buscadorCotizaciones')?.addEventListener('input', renderizarTablaCotizaciones);
 document.getElementById('filtroFecha')?.addEventListener('change', renderizarTablaCotizaciones);

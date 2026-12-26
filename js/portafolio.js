@@ -1,7 +1,8 @@
 // =========================================
-// MÓDULO: PORTAFOLIO (PANEL ADMIN)
+// MÓDULO: PORTAFOLIO (PANEL ADMIN) — SUPABASE
 // =========================================
-let imagenComprimidaActual = '';
+let archivoImagenSeleccionado = null;
+let imagenActualEnEdicion = '';
 
 function escaparPortHTML(texto) {
   const div = document.createElement('div');
@@ -9,32 +10,6 @@ function escaparPortHTML(texto) {
   return div.innerHTML;
 }
 
-// Comprime la imagen subida para que no llene localStorage (máx 900px ancho)
-function comprimirImagen(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const maxW = 900;
-        const scale = img.width > maxW ? maxW / img.width : 1;
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.78));
-      };
-      img.onerror = reject;
-      img.src = e.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-// 1. Actualizar contadores superiores
 function actualizarMetricasPortafolio() {
   const lista = state.portafolio || [];
   const publicados = lista.filter((p) => p.publicado).length;
@@ -52,7 +27,6 @@ function actualizarMetricasPortafolio() {
   setTxt('portCountCategorias', categoriasUnicas);
 }
 
-// 2. Renderizar cuadrícula de tarjetas
 function renderizarPortafolioAdmin() {
   actualizarMetricasPortafolio();
 
@@ -66,13 +40,8 @@ function renderizarPortafolioAdmin() {
 
   let lista = [...(state.portafolio || [])];
 
-  if (cat !== 'Todas') {
-    lista = lista.filter((p) => p.servicio === cat);
-  }
-
-  if (est !== 'Todos') {
-    lista = lista.filter((p) => (est === 'Publicado' ? p.publicado : !p.publicado));
-  }
+  if (cat !== 'Todas') lista = lista.filter((p) => p.servicio === cat);
+  if (est !== 'Todos') lista = lista.filter((p) => (est === 'Publicado' ? p.publicado : !p.publicado));
 
   if (texto) {
     lista = lista.filter(
@@ -84,8 +53,8 @@ function renderizarPortafolioAdmin() {
   }
 
   lista.sort((a, b) => {
-    const fA = new Date(a.fecha).getTime() || 0;
-    const fB = new Date(b.fecha).getTime() || 0;
+    const fA = new Date(a.created_at).getTime() || 0;
+    const fB = new Date(b.created_at).getTime() || 0;
     return orden === 'reciente' ? fB - fA : fA - fB;
   });
 
@@ -93,7 +62,7 @@ function renderizarPortafolioAdmin() {
     grid.innerHTML = `
       <div class="col-12">
         <div class="n-card text-center py-5">
-          <i class="bi bi-images fs-3 d-block mb-2" style="color: #7357A6;"></i>
+          <i class="bi bi-images fs-3 d-block mb-2" style="color: var(--accent-purple);"></i>
           <p class="mb-1 fw-medium">No hay proyectos en el portafolio</p>
           <p class="small text-turtle mb-0">
             Haz clic en <strong>+ Agregar al portafolio</strong> para publicar tu primer proyecto.
@@ -124,9 +93,7 @@ function renderizarPortafolioAdmin() {
             <p class="port-desc-clamp mb-3">${escaparPortHTML(p.descripcion)}</p>
 
             <div class="d-flex flex-wrap gap-1 mt-auto">
-              ${(p.tecnologias || [])
-                .map((t) => `<span class="port-tech-tag">${escaparPortHTML(t)}</span>`)
-                .join('')}
+              ${(p.tecnologias || []).map((t) => `<span class="port-tech-tag">${escaparPortHTML(t)}</span>`).join('')}
             </div>
           </div>
 
@@ -148,7 +115,7 @@ function renderizarPortafolioAdmin() {
                 ? `<a href="${escaparPortHTML(p.url_demo)}" target="_blank" rel="noopener" class="text-turtle small text-decoration-none" title="Ver sitio en vivo">
                     <i class="bi bi-box-arrow-up-right"></i>
                   </a>`
-                : `<span class="small text-turtle">${formatearFecha(p.fecha)}</span>`
+                : `<span class="small text-turtle">${formatearFecha(p.created_at)}</span>`
             }
           </div>
         </article>
@@ -156,63 +123,6 @@ function renderizarPortafolioAdmin() {
     )
     .join('');
 }
-
-// 3. Abrir modal vacío (Crear)
-function abrirModalNuevoPortafolio() {
-  document.getElementById('formPortafolio').reset();
-  document.getElementById('portEditId').value = '';
-  document.getElementById('modalPortafolioTitulo').textContent = 'Agregar al portafolio';
-  document.getElementById('portPublicado').checked = true;
-  imagenComprimidaActual = '';
-  mostrarPreviewPortafolio('');
-
-  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPortafolio')).show();
-}
-
-// 4. Abrir modal con datos (Editar)
-window.editarPortafolio = function (id) {
-  const p = (state.portafolio || []).find((item) => item.id === id);
-  if (!p) return;
-
-  document.getElementById('portEditId').value = p.id;
-  document.getElementById('modalPortafolioTitulo').textContent = 'Editar proyecto';
-  document.getElementById('portTitulo').value = p.titulo;
-  document.getElementById('portServicio').value = p.servicio;
-  document.getElementById('portDescripcion').value = p.descripcion;
-  document.getElementById('portTecnologias').value = (p.tecnologias || []).join(', ');
-  document.getElementById('portUrlDemo').value = p.url_demo || '';
-  document.getElementById('portPublicado').checked = !!p.publicado;
-  document.getElementById('portImagenFile').value = '';
-
-  if ((p.imagen_url || '').startsWith('data:image')) {
-    document.getElementById('portImagenUrl').value = '';
-    imagenComprimidaActual = p.imagen_url;
-  } else {
-    document.getElementById('portImagenUrl').value = p.imagen_url || '';
-    imagenComprimidaActual = '';
-  }
-
-  mostrarPreviewPortafolio(p.imagen_url);
-  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPortafolio')).show();
-};
-
-// 5. Cambiar visibilidad y eliminar
-window.toggleVisiblePortafolio = function (id) {
-  const p = (state.portafolio || []).find((item) => item.id === id);
-  if (!p) return;
-
-  p.publicado = !p.publicado;
-  if (!API_BASE_URL) guardarPortafolioLocal(state.portafolio);
-  renderizarPortafolioAdmin();
-};
-
-window.eliminarPortafolio = function (id) {
-  if (!confirm('¿Seguro que quieres eliminar este proyecto del portafolio?')) return;
-
-  state.portafolio = (state.portafolio || []).filter((item) => item.id !== id);
-  if (!API_BASE_URL) guardarPortafolioLocal(state.portafolio);
-  renderizarPortafolioAdmin();
-};
 
 function mostrarPreviewPortafolio(src) {
   const wrap = document.getElementById('portPreviewWrap');
@@ -228,80 +138,160 @@ function mostrarPreviewPortafolio(src) {
   }
 }
 
-// Eventos de imagen y formulario
+function abrirModalNuevoPortafolio() {
+  document.getElementById('formPortafolio').reset();
+  document.getElementById('portEditId').value = '';
+  document.getElementById('modalPortafolioTitulo').textContent = 'Agregar al portafolio';
+  document.getElementById('portPublicado').checked = true;
+  archivoImagenSeleccionado = null;
+  imagenActualEnEdicion = '';
+  mostrarPreviewPortafolio('');
+
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPortafolio')).show();
+}
+
+window.editarPortafolio = function (id) {
+  const p = (state.portafolio || []).find((item) => item.id === id);
+  if (!p) return;
+
+  document.getElementById('portEditId').value = p.id;
+  document.getElementById('modalPortafolioTitulo').textContent = 'Editar proyecto';
+  document.getElementById('portTitulo').value = p.titulo;
+  document.getElementById('portServicio').value = p.servicio;
+  document.getElementById('portDescripcion').value = p.descripcion || '';
+  document.getElementById('portTecnologias').value = (p.tecnologias || []).join(', ');
+  document.getElementById('portUrlDemo').value = p.url_demo || '';
+  document.getElementById('portPublicado').checked = !!p.publicado;
+  document.getElementById('portImagenFile').value = '';
+  document.getElementById('portImagenUrl').value = p.imagen_url || '';
+
+  archivoImagenSeleccionado = null;
+  imagenActualEnEdicion = p.imagen_url || '';
+  mostrarPreviewPortafolio(p.imagen_url);
+
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPortafolio')).show();
+};
+
+window.toggleVisiblePortafolio = async function (id) {
+  const p = (state.portafolio || []).find((item) => item.id === id);
+  if (!p) return;
+
+  try {
+    const { error } = await window.sb
+      .from('portafolio')
+      .update({ publicado: !p.publicado })
+      .eq('id', id);
+    if (error) throw error;
+    await cargarDatos();
+  } catch (err) {
+    console.error('Error al cambiar visibilidad:', err);
+  }
+};
+
+window.eliminarPortafolio = async function (id) {
+  if (!confirm('¿Seguro que quieres eliminar este proyecto del portafolio?')) return;
+
+  try {
+    const { error } = await window.sb.from('portafolio').delete().eq('id', id);
+    if (error) throw error;
+    await cargarDatos();
+  } catch (err) {
+    console.error('Error al eliminar proyecto del portafolio:', err);
+  }
+};
+
+async function subirImagenPortafolio(file) {
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+  const nombreArchivo = `proyecto-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+
+  const { error } = await window.sb.storage
+    .from('portafolio')
+    .upload(nombreArchivo, file, { cacheControl: '3600', upsert: false });
+
+  if (error) throw error;
+
+  const { data } = window.sb.storage.from('portafolio').getPublicUrl(nombreArchivo);
+  return data.publicUrl;
+}
+
 document.getElementById('btnNuevoPortafolio')?.addEventListener('click', abrirModalNuevoPortafolio);
 
-document.getElementById('portImagenFile')?.addEventListener('change', async (e) => {
-  const file = e.target.files[0];
+document.getElementById('portImagenFile')?.addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
   if (!file) return;
-  try {
-    imagenComprimidaActual = await comprimirImagen(file);
-    document.getElementById('portImagenUrl').value = '';
-    mostrarPreviewPortafolio(imagenComprimidaActual);
-  } catch (err) {
-    console.error('Error al procesar imagen:', err);
-    alert('No se pudo procesar la imagen seleccionada.');
-  }
+  archivoImagenSeleccionado = file;
+  document.getElementById('portImagenUrl').value = '';
+  mostrarPreviewPortafolio(URL.createObjectURL(file));
 });
 
 document.getElementById('portImagenUrl')?.addEventListener('input', (e) => {
   const url = e.target.value.trim();
   if (url) {
-    imagenComprimidaActual = '';
+    archivoImagenSeleccionado = null;
     mostrarPreviewPortafolio(url);
   }
 });
 
-document.getElementById('formPortafolio')?.addEventListener('submit', (e) => {
+document.getElementById('formPortafolio')?.addEventListener('submit', async (e) => {
   e.preventDefault();
 
   const editId = Number(document.getElementById('portEditId').value);
   const urlManual = document.getElementById('portImagenUrl').value.trim();
-  const imagenFinal = imagenComprimidaActual || urlManual;
+  const btnSubmit = e.target.querySelector('button[type="submit"]');
 
-  if (!imagenFinal) {
+  if (!archivoImagenSeleccionado && !urlManual && !imagenActualEnEdicion) {
     alert('Sube una imagen o escribe la ruta/URL de la imagen.');
     return;
   }
 
-  const tecnologias = document
-    .getElementById('portTecnologias')
-    .value.split(',')
-    .map((t) => t.trim())
-    .filter(Boolean);
-
-  const datos = {
-    titulo: document.getElementById('portTitulo').value.trim(),
-    servicio: document.getElementById('portServicio').value,
-    imagen_url: imagenFinal,
-    descripcion: document.getElementById('portDescripcion').value.trim(),
-    tecnologias,
-    url_demo: document.getElementById('portUrlDemo').value.trim(),
-    publicado: document.getElementById('portPublicado').checked,
-    fecha: new Date().toISOString()
-  };
-
-  if (editId) {
-    const idx = state.portafolio.findIndex((p) => p.id === editId);
-    if (idx !== -1) {
-      state.portafolio[idx] = { ...state.portafolio[idx], ...datos };
-    }
-  } else {
-    state.portafolio.unshift({ id: Date.now(), ...datos });
+  if (btnSubmit) {
+    btnSubmit.disabled = true;
+    btnSubmit.textContent = 'Guardando...';
   }
 
   try {
-    if (!API_BASE_URL) guardarPortafolioLocal(state.portafolio);
-  } catch (err) {
-    alert('El almacenamiento local está lleno. Usa una imagen más ligera o pega la ruta desde tu carpeta img/.');
-    return;
-  }
+    let imagenFinal = urlManual || imagenActualEnEdicion;
+    if (archivoImagenSeleccionado) {
+      imagenFinal = await subirImagenPortafolio(archivoImagenSeleccionado);
+    }
 
-  renderizarPortafolioAdmin();
-  bootstrap.Modal.getInstance(document.getElementById('modalPortafolio'))?.hide();
+    const tecnologias = document
+      .getElementById('portTecnologias')
+      .value.split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
+
+    const payload = {
+      titulo: document.getElementById('portTitulo').value.trim(),
+      servicio: document.getElementById('portServicio').value,
+      imagen_url: imagenFinal,
+      descripcion: document.getElementById('portDescripcion').value.trim(),
+      tecnologias,
+      url_demo: document.getElementById('portUrlDemo').value.trim() || null,
+      publicado: document.getElementById('portPublicado').checked
+    };
+
+    if (editId) {
+      const { error } = await window.sb.from('portafolio').update(payload).eq('id', editId);
+      if (error) throw error;
+    } else {
+      const { error } = await window.sb.from('portafolio').insert([payload]);
+      if (error) throw error;
+    }
+
+    await cargarDatos();
+    bootstrap.Modal.getInstance(document.getElementById('modalPortafolio'))?.hide();
+  } catch (err) {
+    console.error('Error al guardar en portafolio:', err);
+    alert('No se pudo guardar el proyecto en Supabase.');
+  } finally {
+    if (btnSubmit) {
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = 'Guardar proyecto';
+    }
+  }
 });
 
-// Filtros en vivo
 document.getElementById('buscadorPortafolio')?.addEventListener('input', renderizarPortafolioAdmin);
 document.getElementById('filtroCatPortafolio')?.addEventListener('change', renderizarPortafolioAdmin);
 document.getElementById('filtroEstadoPortafolio')?.addEventListener('change', renderizarPortafolioAdmin);

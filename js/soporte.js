@@ -1,5 +1,5 @@
 // =========================================
-// MÓDULO: SOPORTE / TICKETS (PANEL ADMIN)
+// MÓDULO: SOPORTE / TICKETS (PANEL ADMIN) — SUPABASE
 // =========================================
 let filtroTicketEstado = 'Todos';
 let ticketActualId = null;
@@ -27,7 +27,6 @@ function claseEstadoTicket(estado) {
   return `ticket-status-${(estado || 'Abierto').replace(/\s+/g, '-')}`;
 }
 
-// 1. Actualizar contadores de las 4 cards
 function actualizarCardsSoporte() {
   const lista = state.tickets || [];
   const setTxt = (id, val) => {
@@ -41,7 +40,6 @@ function actualizarCardsSoporte() {
   setTxt('countTickCerrados', lista.filter((t) => t.estado === 'Cerrado').length);
 }
 
-// 2. Renderizar tabla de tickets
 function renderizarSoporte() {
   actualizarCardsSoporte();
 
@@ -53,13 +51,8 @@ function renderizarSoporte() {
 
   let lista = [...(state.tickets || [])];
 
-  if (filtroTicketEstado !== 'Todos') {
-    lista = lista.filter((t) => t.estado === filtroTicketEstado);
-  }
-
-  if (prioridad !== 'Todas') {
-    lista = lista.filter((t) => t.prioridad === prioridad);
-  }
+  if (filtroTicketEstado !== 'Todos') lista = lista.filter((t) => t.estado === filtroTicketEstado);
+  if (prioridad !== 'Todas') lista = lista.filter((t) => t.prioridad === prioridad);
 
   if (texto) {
     lista = lista.filter(
@@ -71,7 +64,7 @@ function renderizarSoporte() {
     );
   }
 
-  lista.sort((a, b) => (new Date(b.fecha).getTime() || 0) - (new Date(a.fecha).getTime() || 0));
+  lista.sort((a, b) => (new Date(b.created_at).getTime() || 0) - (new Date(a.created_at).getTime() || 0));
 
   if (lista.length === 0) {
     tbody.innerHTML = `
@@ -98,7 +91,7 @@ function renderizarSoporte() {
         </td>
         <td>
           <div class="desc-truncate">${escaparSopHTML(t.asunto)}</div>
-          <div class="small text-turtle">${formatearFecha(t.fecha)}</div>
+          <div class="small text-turtle">${formatearFecha(t.created_at)}</div>
         </td>
         <td><span class="priority-pill priority-${t.prioridad}">${t.prioridad}</span></td>
         <td><span class="status-pill ${claseEstadoTicket(t.estado)}">${t.estado}</span></td>
@@ -117,7 +110,6 @@ function renderizarSoporte() {
     .join('');
 }
 
-// 3. Abrir modal con el hilo de conversación
 window.abrirModalTicket = function (id) {
   const ticket = (state.tickets || []).find((t) => t.id === id);
   if (!ticket) return;
@@ -165,13 +157,13 @@ function pintarHiloAdmin(ticket) {
   const contenedor = document.getElementById('tickModalMensajes');
   if (!contenedor) return;
 
-  contenedor.innerHTML = (ticket.mensajes || [])
+  contenedor.innerHTML = (ticket.ticket_mensajes || [])
     .map(
       (m) => `
       <div class="admin-chat-bubble autor-${m.autor}">
         <div class="admin-chat-meta">
           <strong>${m.autor === 'admin' ? 'Soporte Noramint (Tú)' : escaparSopHTML(ticket.cliente)}</strong>
-          <span>${formatearFechaHoraSoporte(m.fecha)}</span>
+          <span>${formatearFechaHoraSoporte(m.created_at)}</span>
         </div>
         <p class="admin-chat-text">${escaparSopHTML(m.texto)}</p>
       </div>`
@@ -187,8 +179,18 @@ function actualizarVistaCierreModal(ticket) {
   document.getElementById('avisoTicketCerradoAdmin')?.classList.toggle('d-none', !estaCerrado);
 }
 
-// 4. Responder al ticket
-document.getElementById('formRespuestaTicket')?.addEventListener('submit', (e) => {
+async function refrescarTicketEnModal() {
+  await cargarDatos();
+  const ticket = (state.tickets || []).find((t) => t.id === ticketActualId);
+  if (ticket) {
+    const selectEstado = document.getElementById('tickModalEstado');
+    if (selectEstado) selectEstado.value = ticket.estado;
+    pintarHiloAdmin(ticket);
+    actualizarVistaCierreModal(ticket);
+  }
+}
+
+document.getElementById('formRespuestaTicket')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const ticket = (state.tickets || []).find((t) => t.id === ticketActualId);
   const textarea = document.getElementById('inputRespuestaTicket');
@@ -196,40 +198,38 @@ document.getElementById('formRespuestaTicket')?.addEventListener('submit', (e) =
 
   if (!ticket || !texto) return;
 
-  ticket.mensajes = ticket.mensajes || [];
-  ticket.mensajes.push({
-    autor: 'admin',
-    texto,
-    fecha: new Date().toISOString()
-  });
+  try {
+    const { error: errMsg } = await window.sb.from('ticket_mensajes').insert([
+      { ticket_id: ticket.id, autor: 'admin', texto }
+    ]);
+    if (errMsg) throw errMsg;
 
-  if (ticket.estado === 'Abierto' || ticket.estado === 'En revisión') {
-    ticket.estado = 'Respondido';
-    const selectEstado = document.getElementById('tickModalEstado');
-    if (selectEstado) selectEstado.value = 'Respondido';
+    if (ticket.estado === 'Abierto' || ticket.estado === 'En revisión') {
+      await window.sb.from('tickets').update({ estado: 'Respondido' }).eq('id', ticket.id);
+    }
+
+    textarea.value = '';
+    await refrescarTicketEnModal();
+  } catch (err) {
+    console.error('Error al responder ticket:', err);
   }
-
-  if (!API_BASE_URL) guardarTicketsLocal(state.tickets);
-
-  textarea.value = '';
-  pintarHiloAdmin(ticket);
-  renderizarSoporte();
 });
 
-// 5. Cambiar estado desde el selector del modal
-document.getElementById('tickModalEstado')?.addEventListener('change', (e) => {
-  const ticket = (state.tickets || []).find((t) => t.id === ticketActualId);
-  if (!ticket) return;
-
-  ticket.estado = e.target.value;
-  if (!API_BASE_URL) guardarTicketsLocal(state.tickets);
-
-  actualizarVistaCierreModal(ticket);
-  renderizarSoporte();
+document.getElementById('tickModalEstado')?.addEventListener('change', async (e) => {
+  if (!ticketActualId) return;
+  try {
+    const { error } = await window.sb
+      .from('tickets')
+      .update({ estado: e.target.value })
+      .eq('id', ticketActualId);
+    if (error) throw error;
+    await refrescarTicketEnModal();
+  } catch (err) {
+    console.error('Error al actualizar estado del ticket:', err);
+  }
 });
 
-// 6. Finalizar ticket (lo marca como Cerrado)
-document.getElementById('btnFinalizarTicket')?.addEventListener('click', () => {
+document.getElementById('btnFinalizarTicket')?.addEventListener('click', async () => {
   const ticket = (state.tickets || []).find((t) => t.id === ticketActualId);
   if (!ticket) return;
 
@@ -237,26 +237,30 @@ document.getElementById('btnFinalizarTicket')?.addEventListener('click', () => {
     return;
   }
 
-  ticket.estado = 'Cerrado';
-  const selectEstado = document.getElementById('tickModalEstado');
-  if (selectEstado) selectEstado.value = 'Cerrado';
-
-  if (!API_BASE_URL) guardarTicketsLocal(state.tickets);
-
-  actualizarVistaCierreModal(ticket);
-  renderizarSoporte();
+  try {
+    const { error } = await window.sb
+      .from('tickets')
+      .update({ estado: 'Cerrado' })
+      .eq('id', ticket.id);
+    if (error) throw error;
+    await refrescarTicketEnModal();
+  } catch (err) {
+    console.error('Error al cerrar ticket:', err);
+  }
 });
 
-// 7. Eliminar ticket
-window.eliminarTicket = function (id) {
+window.eliminarTicket = async function (id) {
   if (!confirm('¿Seguro que quieres eliminar este ticket de soporte?')) return;
 
-  state.tickets = (state.tickets || []).filter((t) => t.id !== id);
-  if (!API_BASE_URL) guardarTicketsLocal(state.tickets);
-  renderizarSoporte();
+  try {
+    const { error } = await window.sb.from('tickets').delete().eq('id', id);
+    if (error) throw error;
+    await cargarDatos();
+  } catch (err) {
+    console.error('Error al eliminar ticket:', err);
+  }
 };
 
-// 8. Filtros de cards, buscador y prioridad
 const ticketFilterCards = document.querySelectorAll('.ticket-filter-card');
 const btnLimpiarSop = document.getElementById('btnLimpiarFiltroSoporte');
 
@@ -268,7 +272,7 @@ ticketFilterCards.forEach((card) => {
     ticketFilterCards.forEach((c) =>
       c.classList.toggle('active-filter', c.dataset.ticketFilter === filtroTicketEstado)
     );
-    if (btnLimpiarSop) btnLimpiarSop.classList.toggle('d-none', filtroTicketEstado === 'Todos');
+    btnLimpiarSop?.classList.toggle('d-none', filtroTicketEstado === 'Todos');
     renderizarSoporte();
   });
 });
@@ -282,17 +286,3 @@ btnLimpiarSop?.addEventListener('click', () => {
 
 document.getElementById('buscadorSoporte')?.addEventListener('input', renderizarSoporte);
 document.getElementById('filtroPrioridadSoporte')?.addEventListener('change', renderizarSoporte);
-
-// Actualiza el modal en vivo si el cliente responde desde otra pestaña
-window.addEventListener('storage', (e) => {
-  if (e.key === 'noramint_tickets' && ticketActualId) {
-    const lista = cargarTicketsLocal();
-    const ticket = lista.find((t) => t.id === ticketActualId);
-    if (ticket) {
-      const selectEstado = document.getElementById('tickModalEstado');
-      if (selectEstado) selectEstado.value = ticket.estado;
-      pintarHiloAdmin(ticket);
-      actualizarVistaCierreModal(ticket);
-    }
-  }
-});

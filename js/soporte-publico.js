@@ -1,40 +1,19 @@
 // =========================================
-// SOPORTE PÚBLICO — NORAMINT
+// SOPORTE PÚBLICO (soporte.html) — SUPABASE
 // =========================================
-const STORAGE_KEY_TICKETS = 'noramint_tickets';
-const API_BASE_URL = '';
-
 let folioActivo = null;
 let correoActivo = '';
 let intentosFallidos = 0;
 let bloqueoHasta = 0;
 
-function cargarTicketsLocal() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY_TICKETS)) || [];
-  } catch {
-    return [];
-  }
-}
-
-function guardarTicketsLocal(lista) {
-  localStorage.setItem(STORAGE_KEY_TICKETS, JSON.stringify(lista));
-}
-
-// Folio seguro: NRM-XXXX-XXXX-XXXX (sin 0/O ni 1/I)
-function generarFolioUnico(listaActual) {
+function generarFolioSeguro() {
   const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const bloque = (len) => {
     const bytes = new Uint8Array(len);
     crypto.getRandomValues(bytes);
     return Array.from(bytes, (b) => chars[b % chars.length]).join('');
   };
-
-  let folio = '';
-  do {
-    folio = `NRM-${bloque(4)}-${bloque(4)}-${bloque(4)}`;
-  } while (listaActual.some((t) => t.folio === folio));
-  return folio;
+  return `NRM-${bloque(4)}-${bloque(4)}-${bloque(4)}`;
 }
 
 function escaparHTML(texto) {
@@ -89,43 +68,38 @@ formNuevo?.addEventListener('submit', async (e) => {
     return;
   }
 
-  const actuales = cargarTicketsLocal();
-  const folio = generarFolioUnico(actuales);
+  const folio = generarFolioSeguro();
   const correoCliente = document.getElementById('ticketCorreo').value.trim();
-  const ahora = new Date().toISOString();
-
-  const nuevoTicket = {
-    id: Date.now(),
-    folio,
-    cliente: document.getElementById('ticketNombre').value.trim(),
-    correo: correoCliente,
-    telefono: document.getElementById('ticketTelefono').value.trim(),
-    servicio: document.getElementById('ticketServicio').value,
-    prioridad: document.getElementById('ticketPrioridad').value,
-    asunto: document.getElementById('ticketAsunto').value.trim(),
-    estado: 'Abierto',
-    fecha: ahora,
-    mensajes: [
-      {
-        autor: 'cliente',
-        texto: document.getElementById('ticketDescripcion').value.trim(),
-        fecha: ahora
-      }
-    ]
-  };
+  const descripcionInicial = document.getElementById('ticketDescripcion').value.trim();
 
   try {
-    if (API_BASE_URL) {
-      const res = await fetch(`${API_BASE_URL}/tickets`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(nuevoTicket)
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    } else {
-      actuales.unshift(nuevoTicket);
-      guardarTicketsLocal(actuales);
-    }
+    // 1. Insertar ticket
+    const { data: ticketCreado, error: errTicket } = await window.sb
+      .from('tickets')
+      .insert([{
+        folio,
+        cliente: document.getElementById('ticketNombre').value.trim(),
+        correo: correoCliente,
+        telefono: document.getElementById('ticketTelefono').value.trim(),
+        servicio: document.getElementById('ticketServicio').value,
+        prioridad: document.getElementById('ticketPrioridad').value,
+        asunto: document.getElementById('ticketAsunto').value.trim()
+      }])
+      .select('id')
+      .single();
+
+    if (errTicket) throw errTicket;
+
+    // 2. Insertar primer mensaje del hilo
+    const { error: errMsg } = await window.sb
+      .from('ticket_mensajes')
+      .insert([{
+        ticket_id: ticketCreado.id,
+        autor: 'cliente',
+        texto: descripcionInicial
+      }]);
+
+    if (errMsg) throw errMsg;
 
     folioActivo = folio;
     correoActivo = correoCliente;
@@ -168,13 +142,13 @@ document.getElementById('btnNuevoOtroTicket')?.addEventListener('click', () => {
 });
 
 // =========================================
-// 2. CONSULTAR TICKET (FOLIO + CORREO OBLIGATORIOS)
+// 2. CONSULTAR TICKET (VÍA RPC SEGURA)
 // =========================================
 const formBuscar = document.getElementById('formBuscarTicket');
 const buscarFeedback = document.getElementById('buscarFeedback');
 const cardResultado = document.getElementById('resultadoTicket');
 
-function buscarYMostrarTicket(folioInput, correoInput) {
+async function buscarYMostrarTicket(folioInput, correoInput) {
   const ahora = Date.now();
   if (ahora < bloqueoHasta) {
     const segs = Math.ceil((bloqueoHasta - ahora) / 1000);
@@ -185,7 +159,6 @@ function buscarYMostrarTicket(folioInput, correoInput) {
 
   const folioLimpio = (folioInput || '').trim().toUpperCase();
   const correoLimpio = (correoInput || '').trim().toLowerCase();
-
   buscarFeedback.classList.add('d-none');
 
   if (!folioLimpio || !correoLimpio) {
@@ -195,35 +168,41 @@ function buscarYMostrarTicket(folioInput, correoInput) {
     return;
   }
 
-  const lista = cargarTicketsLocal();
-  const ticket = lista.find(
-    (t) =>
-      (t.folio || '').toUpperCase() === folioLimpio &&
-      (t.correo || '').toLowerCase() === correoLimpio
-  );
+  try {
+    const { data: ticket, error } = await window.sb.rpc('consultar_ticket_publico', {
+      p_folio: folioLimpio,
+      p_correo: correoLimpio
+    });
 
-  if (!ticket) {
-    intentosFallidos++;
-    cardResultado.classList.add('d-none');
-    buscarFeedback.className = 'mt-3 support-alert support-alert-error';
+    if (error) throw error;
 
-    if (intentosFallidos >= 5) {
-      bloqueoHasta = Date.now() + 15000;
-      intentosFallidos = 0;
-      buscarFeedback.textContent = 'Demasiados intentos fallidos. Espera 15 segundos antes de volver a intentar.';
-    } else {
-      buscarFeedback.textContent = 'No encontramos ningún ticket con esos datos. Verifica tu folio y correo.';
+    if (!ticket) {
+      intentosFallidos++;
+      cardResultado.classList.add('d-none');
+      buscarFeedback.className = 'mt-3 support-alert support-alert-error';
+
+      if (intentosFallidos >= 5) {
+        bloqueoHasta = Date.now() + 15000;
+        intentosFallidos = 0;
+        buscarFeedback.textContent = 'Demasiados intentos fallidos. Espera 15 segundos antes de volver a intentar.';
+      } else {
+        buscarFeedback.textContent = 'No encontramos ningún ticket con esos datos. Verifica tu folio y correo.';
+      }
+
+      folioActivo = null;
+      correoActivo = '';
+      return;
     }
 
-    folioActivo = null;
-    correoActivo = '';
-    return;
+    intentosFallidos = 0;
+    folioActivo = ticket.folio;
+    correoActivo = ticket.correo;
+    pintarDetalleTicket(ticket);
+  } catch (err) {
+    console.error('Error al consultar ticket:', err);
+    buscarFeedback.className = 'mt-3 support-alert support-alert-error';
+    buscarFeedback.textContent = 'Error al consultar el ticket. Intenta de nuevo.';
   }
-
-  intentosFallidos = 0;
-  folioActivo = ticket.folio;
-  correoActivo = ticket.correo;
-  pintarDetalleTicket(ticket);
 }
 
 function pintarDetalleTicket(ticket) {
@@ -275,8 +254,8 @@ formBuscar?.addEventListener('submit', (e) => {
   );
 });
 
-// Enviar réplica del cliente en el hilo
-document.getElementById('formReplicaCliente')?.addEventListener('submit', (e) => {
+// Enviar réplica del cliente
+document.getElementById('formReplicaCliente')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!folioActivo || !correoActivo) return;
 
@@ -284,43 +263,23 @@ document.getElementById('formReplicaCliente')?.addEventListener('submit', (e) =>
   const texto = inputTexto.value.trim();
   if (!texto) return;
 
-  const lista = cargarTicketsLocal();
-  const ticket = lista.find(
-    (t) =>
-      t.folio === folioActivo &&
-      (t.correo || '').toLowerCase() === correoActivo.toLowerCase()
-  );
-  if (!ticket || ticket.estado === 'Cerrado') return;
-
-  ticket.mensajes.push({
-    autor: 'cliente',
-    texto,
-    fecha: new Date().toISOString()
-  });
-
-  if (ticket.estado === 'Respondido') {
-    ticket.estado = 'Abierto';
-  }
-
-  guardarTicketsLocal(lista);
-  inputTexto.value = '';
-  pintarDetalleTicket(ticket);
-});
-
-// Actualización en vivo si el admin responde desde otra pestaña
-window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_KEY_TICKETS && folioActivo && correoActivo) {
-    const lista = cargarTicketsLocal();
-    const ticket = lista.find(
-      (t) =>
-        t.folio === folioActivo &&
-        (t.correo || '').toLowerCase() === correoActivo.toLowerCase()
-    );
-    if (ticket) pintarDetalleTicket(ticket);
+  try {
+    const { data: ok, error } = await window.sb.rpc('responder_ticket_publico', {
+      p_folio: folioActivo,
+      p_correo: correoActivo,
+      p_texto: texto
+    });
+    if (error) throw error;
+    if (ok) {
+      inputTexto.value = '';
+      await buscarYMostrarTicket(folioActivo, correoActivo);
+    }
+  } catch (err) {
+    console.error('Error al enviar réplica:', err);
   }
 });
 
-// Si viene ?folio=... en la URL, pre-llena el folio pero exige confirmar el correo
+// Pre-llenar folio si viene en la URL (?folio=...)
 const params = new URLSearchParams(window.location.search);
 const folioURL = params.get('folio');
 if (folioURL) {

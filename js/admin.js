@@ -1,16 +1,6 @@
-// =========================================
-// NÚCLEO DEL PANEL ADMIN — NORAMINT
-// =========================================
-const API_BASE_URL = ''; // Cuando conectes tu BD, pon aquí tu URL (ej. 'http://localhost:3000/api')
-
-const STORAGE_KEY = 'noramint_cotizaciones';
-const STORAGE_KEY_PROYECTOS = 'noramint_proyectos';
-const STORAGE_KEY_PORTAFOLIO = 'noramint_portafolio';
-const STORAGE_KEY_RESENAS = 'noramint_resenas';
-const STORAGE_KEY_TICKETS = 'noramint_tickets';
-
 const state = {
   usuario: null,
+  perfil: null,
   cotizaciones: [],
   proyectos: [],
   portafolio: [],
@@ -22,9 +12,7 @@ let tabActiva = 'estatus';
 let solicitudesChart = null;
 let serviciosChart = null;
 
-// =========================================
-// 1. NAVEGACIÓN ENTRE VISTAS (SIDEBAR)
-// =========================================
+
 const titulos = {
   dashboard: 'Dashboard',
   cotizaciones: 'Cotizaciones',
@@ -49,7 +37,6 @@ function cambiarVista(vistaId) {
   const titleEl = document.getElementById('viewTitle');
   if (titleEl) titleEl.textContent = titulos[vistaId] || 'Panel Admin';
 
-  // Cierra el sidebar en móvil si está abierto
   const sidebarEl = document.getElementById('adminSidebar');
   if (sidebarEl && window.bootstrap) {
     const offcanvas = bootstrap.Offcanvas.getInstance(sidebarEl);
@@ -61,86 +48,7 @@ document.querySelectorAll('[data-view]').forEach((el) => {
   el.addEventListener('click', () => cambiarVista(el.dataset.view));
 });
 
-// =========================================
-// 2. LECTURA Y GUARDADO LOCAL (MODO SIN BD)
-// =========================================
-function leerLocal(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) || [];
-  } catch {
-    return [];
-  }
-}
 
-function guardarLocal(key, lista) {
-  localStorage.setItem(key, JSON.stringify(lista));
-}
-
-function cargarCotizacionesLocal() { return leerLocal(STORAGE_KEY); }
-function guardarCotizacionesLocal(lista) { guardarLocal(STORAGE_KEY, lista); }
-
-function cargarProyectosLocal() { return leerLocal(STORAGE_KEY_PROYECTOS); }
-function guardarProyectosLocal(lista) { guardarLocal(STORAGE_KEY_PROYECTOS, lista); }
-
-function cargarPortafolioLocal() { return leerLocal(STORAGE_KEY_PORTAFOLIO); }
-function guardarPortafolioLocal(lista) { guardarLocal(STORAGE_KEY_PORTAFOLIO, lista); }
-
-function cargarResenasLocal() { return leerLocal(STORAGE_KEY_RESENAS); }
-function guardarResenasLocal(lista) { guardarLocal(STORAGE_KEY_RESENAS, lista); }
-
-function cargarTicketsLocal() { return leerLocal(STORAGE_KEY_TICKETS); }
-function guardarTicketsLocal(lista) { guardarLocal(STORAGE_KEY_TICKETS, lista); }
-
-async function cargarDatos() {
-  const statusEl = document.getElementById('dbStatusText');
-  const endpointEl = document.getElementById('apiEndpointLabel');
-
-  if (!API_BASE_URL) {
-    if (statusEl) statusEl.textContent = 'Modo local activo';
-    if (endpointEl) endpointEl.textContent = 'localStorage (sin BD aún)';
-
-    state.cotizaciones = cargarCotizacionesLocal();
-    state.proyectos = cargarProyectosLocal();
-    state.portafolio = cargarPortafolioLocal();
-    state.resenas = cargarResenasLocal();
-    state.tickets = cargarTicketsLocal();
-
-    // Sincroniza cotizaciones aceptadas que aún no tengan proyecto creado
-    if (typeof crearProyectoDesdeCotizacion === 'function') {
-      state.cotizaciones
-        .filter((c) => c.estado === 'Aceptada')
-        .forEach((c) => crearProyectoDesdeCotizacion(c));
-    }
-
-    renderizarTodo();
-    return;
-  }
-
-  if (endpointEl) endpointEl.textContent = API_BASE_URL;
-
-  try {
-    const res = await fetch(`${API_BASE_URL}/dashboard`, { credentials: 'include' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-
-    state.usuario = data.usuario || null;
-    state.cotizaciones = data.cotizaciones || [];
-    state.proyectos = data.proyectos || [];
-    state.portafolio = data.portafolio || [];
-    state.resenas = data.resenas || [];
-    state.tickets = data.tickets || [];
-    if (statusEl) statusEl.textContent = 'Conectada';
-  } catch (error) {
-    console.error('Error al conectar con la API:', error);
-    if (statusEl) statusEl.textContent = 'Error de conexión';
-  }
-
-  renderizarTodo();
-}
-
-// =========================================
-// 3. UTILIDADES COMPARTIDAS
-// =========================================
 function formatearFecha(fechaISO) {
   if (!fechaISO) return '—';
   const fecha = new Date(fechaISO);
@@ -152,15 +60,137 @@ function claseEstado(estado) {
   return `status-${(estado || 'Pendiente').replace(/\s+/g, '-')}`;
 }
 
-// =========================================
-// 4. DASHBOARD (KPIs, BARRA SEGMENTADA Y GRÁFICAS)
-// =========================================
+function mostrarLoginAdmin() {
+  if (document.getElementById('noramintLoginOverlay')) return;
+
+  const overlay = document.createElement('div');
+  overlay.id = 'noramintLoginOverlay';
+  overlay.style.cssText =
+    'position:fixed;inset:0;z-index:3000;background:#08090B;display:grid;place-items:center;padding:1.5rem;';
+
+  overlay.innerHTML = `
+    <div style="width:100%;max-width:380px;background:#101114;border:1px solid rgba(67,67,65,0.55);border-radius:14px;padding:2rem;">
+      <div style="font-size:0.75rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent-purple);font-weight:600;margin-bottom:0.4rem;">NORAMINT ADMIN</div>
+      <h2 style="font-size:1.35rem;font-weight:700;color:#F2EFE9;margin-bottom:0.35rem;">Iniciar sesión</h2>
+      <p style="font-size:0.85rem;color:#85887C;margin-bottom:1.5rem;">Usa tu cuenta de administrador registrada en Supabase.</p>
+
+      <form id="formLoginAdmin" class="d-flex flex-column gap-3">
+        <div>
+          <label class="form-label small" style="color:#BDB9A7;">Correo electrónico</label>
+          <input type="email" id="loginEmail" class="form-control n-input" placeholder="admin@noramint.com" required />
+        </div>
+        <div>
+          <label class="form-label small" style="color:#BDB9A7;">Contraseña</label>
+          <input type="password" id="loginPassword" class="form-control n-input" placeholder="••••••••" required />
+        </div>
+        <div id="loginError" class="small d-none" style="color:#E57A7A;"></div>
+        <button type="submit" id="btnLoginSubmit" class="btn btn-noramint rounded-pill py-2 mt-1">
+          Entrar al panel
+        </button>
+      </form>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  document.getElementById('formLoginAdmin').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const errBox = document.getElementById('loginError');
+    const btn = document.getElementById('btnLoginSubmit');
+
+    errBox.classList.add('d-none');
+    btn.disabled = true;
+    btn.textContent = 'Verificando...';
+
+    const { data, error } = await window.sb.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      errBox.textContent = 'Correo o contraseña incorrectos.';
+      errBox.classList.remove('d-none');
+      btn.disabled = false;
+      btn.textContent = 'Entrar al panel';
+      return;
+    }
+
+    state.usuario = data.user;
+    overlay.remove();
+    await cargarDatos();
+  });
+}
+
+async function verificarSesion() {
+  if (!window.sb) return;
+  const { data: { session } } = await window.sb.auth.getSession();
+
+  if (!session) {
+    mostrarLoginAdmin();
+    return;
+  }
+
+  state.usuario = session.user;
+  await cargarDatos();
+}
+
+
+async function cargarDatos() {
+  const statusEl = document.getElementById('dbStatusText');
+  const endpointEl = document.getElementById('apiEndpointLabel');
+
+  if (endpointEl && typeof SUPABASE_URL !== 'undefined') {
+    endpointEl.textContent = SUPABASE_URL;
+  }
+
+  try {
+    const [resCot, resProy, resPort, resRes, resTick, resPerf] = await Promise.all([
+      window.sb.from('cotizaciones').select('*').order('created_at', { ascending: false }),
+      window.sb.from('proyectos').select('*, proyecto_comentarios(*)').order('fecha_inicio', { ascending: false }),
+      window.sb.from('portafolio').select('*').order('created_at', { ascending: false }),
+      window.sb.from('resenas').select('*').order('created_at', { ascending: false }),
+      window.sb.from('tickets').select('*, ticket_mensajes(*)').order('created_at', { ascending: false }),
+      state.usuario
+        ? window.sb.from('perfiles').select('*').eq('id', state.usuario.id).maybeSingle()
+        : Promise.resolve({ data: null })
+    ]);
+
+    if (resCot.error) throw resCot.error;
+    if (resProy.error) throw resProy.error;
+
+    state.cotizaciones = resCot.data || [];
+    state.proyectos = (resProy.data || []).map((p) => ({
+      ...p,
+      proyecto_comentarios: (p.proyecto_comentarios || []).sort(
+        (a, b) => new Date(b.created_at) - new Date(a.created_at)
+      )
+    }));
+    state.portafolio = resPort.data || [];
+    state.resenas = resRes.data || [];
+    state.tickets = (resTick.data || []).map((t) => ({
+      ...t,
+      ticket_mensajes: (t.ticket_mensajes || []).sort(
+        (a, b) => new Date(a.created_at) - new Date(b.created_at)
+      )
+    }));
+    state.perfil = resPerf.data || null;
+
+    if (statusEl) statusEl.textContent = 'Conectada (Supabase)';
+  } catch (error) {
+    console.error('Error al cargar datos de Supabase:', error);
+    if (statusEl) statusEl.textContent = 'Error de conexión';
+  }
+
+  renderizarTodo();
+}
+
+
 function renderizarKPIs() {
   const lista = state.cotizaciones;
   const total = lista.length;
   const pendientes = lista.filter((c) => c.estado === 'Pendiente').length;
   const aceptadas = lista.filter((c) => c.estado === 'Aceptada').length;
   const tasa = total > 0 ? Math.round((aceptadas / total) * 100) : 0;
+  const enCurso = state.proyectos.filter((p) => p.estado === 'En curso').length;
 
   const setTxt = (id, val) => {
     const el = document.getElementById(id);
@@ -169,7 +199,7 @@ function renderizarKPIs() {
 
   setTxt('kpiTotal', total);
   setTxt('kpiConversion', `${tasa}%`);
-  setTxt('kpiProyectos', state.proyectos.length);
+  setTxt('kpiProyectos', enCurso);
   setTxt('badgeNuevas', pendientes);
   setTxt('chartTotalSolicitudes', total);
   setTxt('barHeroValue', state.proyectos.length);
@@ -181,7 +211,8 @@ function renderizarGestionSegmentada() {
   if (!bar || !container) return;
 
   const lista = state.cotizaciones;
-  const paleta = ['#E8C57B', '#7357A6', '#6EDB9F', '#E57A7A'];
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-purple').trim() || '#7357A6';
+  const paleta = ['#E8C57B', accent, '#6EDB9F', '#E57A7A'];
 
   const grupos =
     tabActiva === 'estatus'
@@ -251,7 +282,7 @@ function inicializarGraficas() {
             backgroundColor: gradient,
             fill: true,
             tension: 0.35,
-            pointRadius: 0,
+            pointRadius: 2,
             pointHoverRadius: 5
           }
         ]
@@ -293,50 +324,58 @@ function inicializarGraficas() {
   }
 }
 
-// =========================================
-// 5. SINCRONIZACIÓN EN VIVO ENTRE PESTAÑAS
-// =========================================
-window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_KEY) {
-    state.cotizaciones = cargarCotizacionesLocal();
-    renderizarTodo();
-  }
-  if (e.key === STORAGE_KEY_PROYECTOS) {
-    state.proyectos = cargarProyectosLocal();
-    renderizarTodo();
-  }
-  if (e.key === STORAGE_KEY_PORTAFOLIO) {
-    state.portafolio = cargarPortafolioLocal();
-    if (typeof renderizarPortafolioAdmin === 'function') renderizarPortafolioAdmin();
-  }
-  if (e.key === STORAGE_KEY_RESENAS) {
-    state.resenas = cargarResenasLocal();
-    if (typeof renderizarResenasAdmin === 'function') renderizarResenasAdmin();
-    else if (typeof renderizarResenas === 'function') renderizarResenas();
-  }
-  if (e.key === STORAGE_KEY_TICKETS) {
-    state.tickets = cargarTicketsLocal();
-    if (typeof renderizarSoporte === 'function') renderizarSoporte();
-  }
-});
+function actualizarGraficas() {
+  const mesesNombres = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  const hoy = new Date();
+  const ultimos6 = [];
 
-// =========================================
-// 6. RENDER GLOBAL Y ARRANQUE
-// =========================================
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
+    ultimos6.push({ year: d.getFullYear(), month: d.getMonth(), label: mesesNombres[d.getMonth()] });
+  }
+
+  if (solicitudesChart) {
+    solicitudesChart.data.labels = ultimos6.map((m) => m.label);
+    solicitudesChart.data.datasets[0].data = ultimos6.map((m) =>
+      state.cotizaciones.filter((c) => {
+        const f = new Date(c.created_at);
+        return f.getFullYear() === m.year && f.getMonth() === m.month;
+      }).length
+    );
+    solicitudesChart.update();
+  }
+
+  if (serviciosChart) {
+    serviciosChart.data.labels = ultimos6.map((m) => m.label);
+    const contarServicio = (m, serv) =>
+      state.cotizaciones.filter((c) => {
+        const f = new Date(c.created_at);
+        return f.getFullYear() === m.year && f.getMonth() === m.month && c.proyecto === serv;
+      }).length;
+
+    serviciosChart.data.datasets[0].data = ultimos6.map((m) => contarServicio(m, 'Desarrollo Web'));
+    serviciosChart.data.datasets[1].data = ultimos6.map((m) => contarServicio(m, 'Sistemas Empresariales'));
+    serviciosChart.data.datasets[2].data = ultimos6.map((m) => contarServicio(m, 'Automatización Digital'));
+    serviciosChart.update();
+  }
+}
+
+
 function renderizarTodo() {
   renderizarKPIs();
   renderizarGestionSegmentada();
+  actualizarGraficas();
 
   if (typeof actualizarCardsCotizaciones === 'function') actualizarCardsCotizaciones();
   if (typeof renderizarTablaCotizaciones === 'function') renderizarTablaCotizaciones();
   if (typeof renderizarProyectos === 'function') renderizarProyectos();
   if (typeof renderizarPortafolioAdmin === 'function') renderizarPortafolioAdmin();
   if (typeof renderizarResenasAdmin === 'function') renderizarResenasAdmin();
-  else if (typeof renderizarResenas === 'function') renderizarResenas();
   if (typeof renderizarSoporte === 'function') renderizarSoporte();
+  if (typeof cargarFormularioConfiguracion === 'function') cargarFormularioConfiguracion();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   inicializarGraficas();
-  cargarDatos();
+  verificarSesion();
 });
