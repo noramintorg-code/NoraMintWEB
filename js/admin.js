@@ -148,14 +148,17 @@ async function cargarDatos() {
       window.sb.from('proyectos').select('*, proyecto_comentarios(*)').order('fecha_inicio', { ascending: false }),
       window.sb.from('portafolio').select('*').order('created_at', { ascending: false }),
       window.sb.from('resenas').select('*').order('created_at', { ascending: false }),
-      window.sb.from('tickets').select('*, ticket_mensajes(*)').order('created_at', { ascending: false }),
+      window.sb.from('tickets').select('*').order('created_at', { ascending: false }),
       state.usuario
         ? window.sb.from('perfiles').select('*').eq('id', state.usuario.id).maybeSingle()
         : Promise.resolve({ data: null })
     ]);
 
-    if (resCot.error) throw resCot.error;
-    if (resProy.error) throw resProy.error;
+    if (resCot.error) console.error('Error en cotizaciones:', resCot.error);
+    if (resProy.error) console.error('Error en proyectos:', resProy.error);
+    if (resPort.error) console.error('Error en portafolio:', resPort.error);
+    if (resRes.error) console.error('Error en resenas:', resRes.error);
+    if (resTick.error) console.error('Error en tickets:', resTick.error);
 
     state.cotizaciones = resCot.data || [];
     state.proyectos = (resProy.data || []).map((p) => ({
@@ -166,17 +169,16 @@ async function cargarDatos() {
     }));
     state.portafolio = resPort.data || [];
     state.resenas = resRes.data || [];
-    state.tickets = (resTick.data || []).map((t) => ({
-      ...t,
-      ticket_mensajes: (t.ticket_mensajes || []).sort(
-        (a, b) => new Date(a.created_at) - new Date(b.created_at)
-      )
-    }));
+    state.tickets = resTick.data || [];
     state.perfil = resPerf.data || null;
 
-    if (statusEl) statusEl.textContent = 'Conectada (Supabase)';
+    console.log('Cotizaciones cargadas desde Supabase:', state.cotizaciones);
+
+    if (statusEl) {
+      statusEl.textContent = resCot.error ? 'Error en cotizaciones' : 'Conectada (Supabase)';
+    }
   } catch (error) {
-    console.error('Error al cargar datos de Supabase:', error);
+    console.error('Error general al cargar datos de Supabase:', error);
     if (statusEl) statusEl.textContent = 'Error de conexión';
   }
 
