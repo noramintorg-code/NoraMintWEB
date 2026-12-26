@@ -476,26 +476,104 @@
 </section>
 
         <!-- VISTA 6: SOPORTE -->
-        <section class="admin-view" id="view-soporte">
-          <div class="n-card">
-            <span class="n-card-label d-block mb-3">Tickets de soporte</span>
-            <div class="table-responsive">
-              <table class="table table-noramint align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th>Ticket</th>
-                    <th>Cliente</th>
-                    <th>Prioridad</th>
-                    <th>Estado</th>
-                  </tr>
-                </thead>
-                <tbody id="tablaSoporte"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
+<section class="admin-view" id="view-soporte">
 
-        <!-- VISTA 7: CONFIGURACIÓN -->
+  <!-- 4 Cards clickeables para filtrar -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+      <div class="n-card ticket-filter-card h-100" data-ticket-filter="Abierto" role="button" tabindex="0">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="n-card-label">Abiertos</span>
+          <i class="bi bi-envelope-exclamation card-icon-pendiente"></i>
+        </div>
+        <div class="kpi-number" id="countTickAbiertos">0</div>
+        <span class="kpi-compare">Esperando respuesta</span>
+      </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+      <div class="n-card ticket-filter-card h-100" data-ticket-filter="En revisión" role="button" tabindex="0">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="n-card-label">En revisión</span>
+          <i class="bi bi-tools card-icon-proceso"></i>
+        </div>
+        <div class="kpi-number" id="countTickRevision">0</div>
+        <span class="kpi-compare">Atendiendo</span>
+      </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+      <div class="n-card ticket-filter-card h-100" data-ticket-filter="Respondido" role="button" tabindex="0">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="n-card-label">Respondidos</span>
+          <i class="bi bi-chat-dots card-icon-aceptada"></i>
+        </div>
+        <div class="kpi-number" id="countTickRespondidos">0</div>
+        <span class="kpi-compare">Contestados</span>
+      </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+      <div class="n-card ticket-filter-card h-100" data-ticket-filter="Cerrado" role="button" tabindex="0">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="n-card-label">Cerrados</span>
+          <i class="bi bi-lock text-turtle"></i>
+        </div>
+        <div class="kpi-number" id="countTickCerrados">0</div>
+        <span class="kpi-compare">Resueltos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buscador, filtro y tabla -->
+  <div class="n-card">
+    <div class="row g-2 align-items-center mb-3">
+      <div class="col-lg-6">
+        <div class="search-input-wrap">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            class="form-control form-control-sm n-input ps-4"
+            id="buscadorSoporte"
+            placeholder="Buscar por folio, cliente, correo o asunto..."
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <select class="form-select form-select-sm n-input" id="filtroPrioridadSoporte">
+          <option value="Todas">Todas las prioridades</option>
+          <option value="Alta">Prioridad Alta</option>
+          <option value="Media">Prioridad Media</option>
+          <option value="Baja">Prioridad Baja</option>
+        </select>
+      </div>
+
+      <div class="col-6 col-lg-3 text-lg-end">
+        <button class="btn btn-noramint-outline btn-sm w-100 d-none" id="btnLimpiarFiltroSoporte">
+          Ver todos
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-noramint align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Folio</th>
+            <th>Cliente</th>
+            <th>Asunto</th>
+            <th>Prioridad</th>
+            <th>Estado</th>
+            <th class="text-end">Acción</th>
+          </tr>
+        </thead>
+        <tbody id="tablaSoporte"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
       <!-- VISTA 7: CONFIGURACIÓN -->
         <section class="admin-view" id="view-configuracion">
           <!-- Pestañas internas -->
@@ -1002,6 +1080,90 @@
           <button type="submit" class="btn btn-noramint btn-sm rounded-pill px-4" id="btnGuardarPortafolio">Guardar proyecto</button>
         </div>
       </form>
+    </div>
+  </div>
+</div>
+<!-- MODAL: ATENDER TICKET DE SOPORTE -->
+<div class="modal fade" id="modalDetalleTicket" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+    <div class="modal-content n-modal">
+      <div class="modal-header border-bottom border-secondary-subtle">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="folio-pill-admin" id="tickModalFolio">NRM-0000</span>
+            <span class="priority-pill" id="tickModalPrioridad">Media</span>
+          </div>
+          <h5 class="modal-title fs-6 fw-semibold mb-0" id="tickModalAsunto">Asunto del ticket</h5>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <select class="form-select form-select-sm n-input w-auto" id="tickModalEstado">
+            <option value="Abierto">Abierto</option>
+            <option value="En revisión">En revisión</option>
+            <option value="Respondido">Respondido</option>
+            <option value="Cerrado">Cerrado</option>
+          </select>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+      </div>
+
+      <div class="modal-body d-flex flex-column gap-3">
+        <!-- Datos del cliente -->
+        <div class="modal-info-box">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-4">
+              <span class="info-label">Cliente</span>
+              <div class="info-value" id="tickModalCliente">—</div>
+            </div>
+            <div class="col-md-4">
+              <span class="info-label">Correo</span>
+              <div class="info-value text-break" id="tickModalCorreo">—</div>
+            </div>
+            <div class="col-md-4">
+              <span class="info-label">Teléfono / Servicio</span>
+              <div class="info-value"><span id="tickModalTelefono">—</span> · <span id="tickModalServicio">—</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hilo de mensajes -->
+        <div class="admin-chat-thread d-flex flex-column gap-2" id="tickModalMensajes"></div>
+
+        <!-- Formulario de respuesta -->
+        <form id="formRespuestaTicket" class="pt-2 border-top border-secondary-subtle">
+          <label for="inputRespuestaTicket" class="form-label small text-turtle">Responder al cliente</label>
+          <textarea
+            class="form-control form-control-sm n-input mb-3"
+            id="inputRespuestaTicket"
+            rows="3"
+            placeholder="Escribe tu respuesta aquí. El cliente la verá al consultar su folio..."
+            required
+          ></textarea>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <a href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm rounded-pill px-3 d-none" id="btnTicketWhatsapp">
+              <i class="bi bi-whatsapp me-1"></i> Contactar por WhatsApp
+            </a>
+
+            <div class="d-flex flex-wrap gap-2 ms-auto">
+              <button type="button" class="btn btn-aceptar-soft btn-sm rounded-pill px-3" id="btnFinalizarTicket">
+                <i class="bi bi-check2-circle me-1"></i> Finalizar ticket
+              </button>
+              <button type="submit" class="btn btn-noramint btn-sm rounded-pill px-4">
+                Enviar respuesta <i class="bi bi-send ms-1"></i>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Aviso cuando el ticket ya fue finalizado -->
+        <div class="d-none pt-2 border-top border-secondary-subtle" id="avisoTicketCerradoAdmin">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 px-3 rounded border border-secondary border-opacity-25">
+            <span class="small text-turtle">
+              <i class="bi bi-lock me-1"></i> Este ticket está <strong>finalizado (Cerrado)</strong>. Si necesitas responder de nuevo, cambia su estado arriba.
+            </span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

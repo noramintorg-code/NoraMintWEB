@@ -1,11 +1,13 @@
 // =========================================
-// CONFIGURACIÓN Y ESTADO GLOBAL DEL PANEL
+// NÚCLEO DEL PANEL ADMIN — NORAMINT
 // =========================================
-const API_BASE_URL = ''; // Ej. 'http://localhost:3000/api'
+const API_BASE_URL = ''; // Cuando conectes tu BD, pon aquí tu URL (ej. 'http://localhost:3000/api')
+
 const STORAGE_KEY = 'noramint_cotizaciones';
 const STORAGE_KEY_PROYECTOS = 'noramint_proyectos';
 const STORAGE_KEY_PORTAFOLIO = 'noramint_portafolio';
 const STORAGE_KEY_RESENAS = 'noramint_resenas';
+const STORAGE_KEY_TICKETS = 'noramint_tickets';
 
 const state = {
   usuario: null,
@@ -21,7 +23,7 @@ let solicitudesChart = null;
 let serviciosChart = null;
 
 // =========================================
-// NAVEGACIÓN ENTRE VISTAS (SIDEBAR)
+// 1. NAVEGACIÓN ENTRE VISTAS (SIDEBAR)
 // =========================================
 const titulos = {
   dashboard: 'Dashboard',
@@ -47,6 +49,7 @@ function cambiarVista(vistaId) {
   const titleEl = document.getElementById('viewTitle');
   if (titleEl) titleEl.textContent = titulos[vistaId] || 'Panel Admin';
 
+  // Cierra el sidebar en móvil si está abierto
   const sidebarEl = document.getElementById('adminSidebar');
   if (sidebarEl && window.bootstrap) {
     const offcanvas = bootstrap.Offcanvas.getInstance(sidebarEl);
@@ -59,66 +62,34 @@ document.querySelectorAll('[data-view]').forEach((el) => {
 });
 
 // =========================================
-// LECTURA, GUARDADO Y UTILIDADES COMPARTIDAS
+// 2. LECTURA Y GUARDADO LOCAL (MODO SIN BD)
 // =========================================
-function cargarCotizacionesLocal() {
+function leerLocal(key) {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    return JSON.parse(localStorage.getItem(key)) || [];
   } catch {
     return [];
   }
 }
 
-function guardarCotizacionesLocal(lista) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+function guardarLocal(key, lista) {
+  localStorage.setItem(key, JSON.stringify(lista));
 }
 
-function cargarProyectosLocal() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY_PROYECTOS)) || [];
-  } catch {
-    return [];
-  }
-}
+function cargarCotizacionesLocal() { return leerLocal(STORAGE_KEY); }
+function guardarCotizacionesLocal(lista) { guardarLocal(STORAGE_KEY, lista); }
 
-function guardarProyectosLocal(lista) {
-  localStorage.setItem(STORAGE_KEY_PROYECTOS, JSON.stringify(lista));
-}
+function cargarProyectosLocal() { return leerLocal(STORAGE_KEY_PROYECTOS); }
+function guardarProyectosLocal(lista) { guardarLocal(STORAGE_KEY_PROYECTOS, lista); }
 
-function cargarPortafolioLocal() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY_PORTAFOLIO)) || [];
-  } catch {
-    return [];
-  }
-}
+function cargarPortafolioLocal() { return leerLocal(STORAGE_KEY_PORTAFOLIO); }
+function guardarPortafolioLocal(lista) { guardarLocal(STORAGE_KEY_PORTAFOLIO, lista); }
 
-function guardarPortafolioLocal(lista) {
-  localStorage.setItem(STORAGE_KEY_PORTAFOLIO, JSON.stringify(lista));
-}
+function cargarResenasLocal() { return leerLocal(STORAGE_KEY_RESENAS); }
+function guardarResenasLocal(lista) { guardarLocal(STORAGE_KEY_RESENAS, lista); }
 
-function cargarResenasLocal() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY_RESENAS)) || [];
-  } catch {
-    return [];
-  }
-}
-
-function guardarResenasLocal(lista) {
-  localStorage.setItem(STORAGE_KEY_RESENAS, JSON.stringify(lista));
-}
-
-function formatearFecha(fechaISO) {
-  if (!fechaISO) return '—';
-  const fecha = new Date(fechaISO);
-  if (isNaN(fecha)) return fechaISO;
-  return fecha.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-
-function claseEstado(estado) {
-  return `status-${(estado || 'Pendiente').replace(/\s+/g, '-')}`;
-}
+function cargarTicketsLocal() { return leerLocal(STORAGE_KEY_TICKETS); }
+function guardarTicketsLocal(lista) { guardarLocal(STORAGE_KEY_TICKETS, lista); }
 
 async function cargarDatos() {
   const statusEl = document.getElementById('dbStatusText');
@@ -127,12 +98,14 @@ async function cargarDatos() {
   if (!API_BASE_URL) {
     if (statusEl) statusEl.textContent = 'Modo local activo';
     if (endpointEl) endpointEl.textContent = 'localStorage (sin BD aún)';
+
     state.cotizaciones = cargarCotizacionesLocal();
     state.proyectos = cargarProyectosLocal();
     state.portafolio = cargarPortafolioLocal();
     state.resenas = cargarResenasLocal();
+    state.tickets = cargarTicketsLocal();
 
-    // Sincroniza automáticamente cualquier cotización que ya estuviera Aceptada
+    // Sincroniza cotizaciones aceptadas que aún no tengan proyecto creado
     if (typeof crearProyectoDesdeCotizacion === 'function') {
       state.cotizaciones
         .filter((c) => c.estado === 'Aceptada')
@@ -166,7 +139,21 @@ async function cargarDatos() {
 }
 
 // =========================================
-// DASHBOARD (KPIs, BARRA SEGMENTADA Y GRÁFICAS)
+// 3. UTILIDADES COMPARTIDAS
+// =========================================
+function formatearFecha(fechaISO) {
+  if (!fechaISO) return '—';
+  const fecha = new Date(fechaISO);
+  if (isNaN(fecha)) return fechaISO;
+  return fecha.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function claseEstado(estado) {
+  return `status-${(estado || 'Pendiente').replace(/\s+/g, '-')}`;
+}
+
+// =========================================
+// 4. DASHBOARD (KPIs, BARRA SEGMENTADA Y GRÁFICAS)
 // =========================================
 function renderizarKPIs() {
   const lista = state.cotizaciones;
@@ -174,7 +161,6 @@ function renderizarKPIs() {
   const pendientes = lista.filter((c) => c.estado === 'Pendiente').length;
   const aceptadas = lista.filter((c) => c.estado === 'Aceptada').length;
   const tasa = total > 0 ? Math.round((aceptadas / total) * 100) : 0;
-  const enCurso = state.proyectos.filter((p) => p.estado === 'En curso').length;
 
   const setTxt = (id, val) => {
     const el = document.getElementById(id);
@@ -183,7 +169,7 @@ function renderizarKPIs() {
 
   setTxt('kpiTotal', total);
   setTxt('kpiConversion', `${tasa}%`);
-  setTxt('kpiProyectos', enCurso);
+  setTxt('kpiProyectos', state.proyectos.length);
   setTxt('badgeNuevas', pendientes);
   setTxt('chartTotalSolicitudes', total);
   setTxt('barHeroValue', state.proyectos.length);
@@ -308,7 +294,34 @@ function inicializarGraficas() {
 }
 
 // =========================================
-// COORDINADOR GENERAL Y ARRANQUE
+// 5. SINCRONIZACIÓN EN VIVO ENTRE PESTAÑAS
+// =========================================
+window.addEventListener('storage', (e) => {
+  if (e.key === STORAGE_KEY) {
+    state.cotizaciones = cargarCotizacionesLocal();
+    renderizarTodo();
+  }
+  if (e.key === STORAGE_KEY_PROYECTOS) {
+    state.proyectos = cargarProyectosLocal();
+    renderizarTodo();
+  }
+  if (e.key === STORAGE_KEY_PORTAFOLIO) {
+    state.portafolio = cargarPortafolioLocal();
+    if (typeof renderizarPortafolioAdmin === 'function') renderizarPortafolioAdmin();
+  }
+  if (e.key === STORAGE_KEY_RESENAS) {
+    state.resenas = cargarResenasLocal();
+    if (typeof renderizarResenasAdmin === 'function') renderizarResenasAdmin();
+    else if (typeof renderizarResenas === 'function') renderizarResenas();
+  }
+  if (e.key === STORAGE_KEY_TICKETS) {
+    state.tickets = cargarTicketsLocal();
+    if (typeof renderizarSoporte === 'function') renderizarSoporte();
+  }
+});
+
+// =========================================
+// 6. RENDER GLOBAL Y ARRANQUE
 // =========================================
 function renderizarTodo() {
   renderizarKPIs();
@@ -319,23 +332,9 @@ function renderizarTodo() {
   if (typeof renderizarProyectos === 'function') renderizarProyectos();
   if (typeof renderizarPortafolioAdmin === 'function') renderizarPortafolioAdmin();
   if (typeof renderizarResenasAdmin === 'function') renderizarResenasAdmin();
+  else if (typeof renderizarResenas === 'function') renderizarResenas();
   if (typeof renderizarSoporte === 'function') renderizarSoporte();
 }
-
-window.addEventListener('storage', (e) => {
-  if (
-    e.key === STORAGE_KEY ||
-    e.key === STORAGE_KEY_PROYECTOS ||
-    e.key === STORAGE_KEY_PORTAFOLIO ||
-    e.key === STORAGE_KEY_RESENAS
-  ) {
-    state.cotizaciones = cargarCotizacionesLocal();
-    state.proyectos = cargarProyectosLocal();
-    state.portafolio = cargarPortafolioLocal();
-    state.resenas = cargarResenasLocal();
-    renderizarTodo();
-  }
-});
 
 document.addEventListener('DOMContentLoaded', () => {
   inicializarGraficas();

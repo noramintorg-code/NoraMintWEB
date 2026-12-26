@@ -296,7 +296,7 @@ body {
 }
 
 /* =========================================
-   TARJETAS EDITORIALES (ESTILO REFERENCIA)
+   TARJETAS EDITORIALES
    ========================================= */
 .n-card {
   background-color: var(--bg-card);
@@ -352,6 +352,11 @@ body {
   background-color: var(--trend-down-bg);
 }
 
+.trend-neutral {
+  color: var(--text-turtle);
+  background-color: rgba(133, 136, 124, 0.12);
+}
+
 /* Gráficas */
 .chart-hero-value {
   font-size: 1.6rem;
@@ -379,7 +384,7 @@ body {
   height: 165px;
 }
 
-/* Pestañas y barra segmentada (Leads Management) */
+/* Pestañas y barra segmentada */
 .n-tabs {
   display: flex;
   gap: 1.5rem;
@@ -490,10 +495,10 @@ body {
 
 .status-pill {
   display: inline-block;
-  padding: 0.22rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 500;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
 }
 
 .status-Nuevo { background: rgba(115, 87, 166, 0.22); color: #C2A8F5; }
@@ -569,10 +574,6 @@ body {
 .progress-bar {
   background-color: var(--accent-purple);
 }
-.trend-neutral {
-  color: var(--text-turtle);
-  background-color: rgba(133, 136, 124, 0.12);
-}
 
 /* =========================================
    CARDS DE FILTRO Y BUSCADOR DE COTIZACIONES
@@ -609,15 +610,6 @@ body {
   color: #85887C;
   font-size: 0.85rem;
   pointer-events: none;
-}
-
-/* Badges de estado */
-.status-pill {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 500;
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
 }
 
 .status-Pendiente {
@@ -755,7 +747,6 @@ body {
   text-overflow: ellipsis;
 }
 
-/* Badges de estado de proyectos */
 .status-En-curso {
   background-color: rgba(115, 87, 166, 0.18);
   color: #B49CE6;
@@ -768,7 +759,6 @@ body {
   border: 1px solid rgba(110, 219, 159, 0.35);
 }
 
-/* Lista de comentarios / To-Do en el modal */
 .todo-item {
   background-color: #08090B;
   border: 1px solid rgba(67, 67, 65, 0.4);
@@ -810,7 +800,10 @@ body {
   font-size: 0.72rem;
   color: #85887C;
 }
-/* MÓDULO: PORTAFOLIO */
+
+/* =========================================
+   MÓDULO: PORTAFOLIO
+   ========================================= */
 .port-metrics-bar {
   background-color: #101114;
   border: 1px solid rgba(67, 67, 65, 0.45);
@@ -853,7 +846,6 @@ body {
 .dot-pub { background-color: #6EDB9F; }
 .dot-ocu { background-color: #E8C57B; }
 
-/* Tarjeta de proyecto en el grid */
 .port-admin-card {
   background-color: #101114;
   border: 1px solid rgba(67, 67, 65, 0.45);
@@ -937,6 +929,7 @@ body {
   height: 190px;
   object-fit: cover;
 }
+
 /* =========================================
    TEMAS ESTACIONALES (SOLO CAMBIAN ACENTOS)
    ========================================= */
@@ -1017,4 +1010,108 @@ html[data-theme="anonuevo"] {
 .form-check-input:checked {
   background-color: var(--accent-purple);
   border-color: var(--accent-purple);
+}
+
+/* =========================================
+   MÓDULO: SOPORTE / TICKETS (ADMIN)
+   ========================================= */
+.ticket-filter-card {
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.ticket-filter-card:hover {
+  border-color: rgba(189, 185, 167, 0.4);
+  transform: translateY(-2px);
+}
+
+.ticket-filter-card.active-filter {
+  border-color: var(--accent-purple);
+  background-color: rgba(115, 87, 166, 0.1);
+}
+
+.folio-pill-admin {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #F2EFE9;
+  background-color: #08090B;
+  border: 1px solid rgba(67, 67, 65, 0.55);
+  padding: 0.18rem 0.55rem;
+  border-radius: 6px;
+}
+
+.priority-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+}
+.priority-Baja { background-color: rgba(133, 136, 124, 0.15); color: #BDB9A7; }
+.priority-Media { background-color: rgba(217, 168, 78, 0.14); color: #E8C57B; }
+.priority-Alta { background-color: rgba(229, 122, 122, 0.15); color: #E57A7A; }
+
+.ticket-status-Abierto { background-color: rgba(217, 168, 78, 0.14); color: #E8C57B; border: 1px solid rgba(217, 168, 78, 0.35); }
+.ticket-status-En-revisión { background-color: rgba(115, 87, 166, 0.18); color: #B49CE6; border: 1px solid rgba(115, 87, 166, 0.45); }
+.ticket-status-Respondido { background-color: rgba(110, 219, 159, 0.14); color: #6EDB9F; border: 1px solid rgba(110, 219, 159, 0.35); }
+.ticket-status-Cerrado { background-color: rgba(133, 136, 124, 0.15); color: #9CA095; border: 1px solid rgba(133, 136, 124, 0.35); }
+
+#tickModalAsunto {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.admin-chat-thread {
+  width: 100%;
+  max-height: 400px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 0.35rem;
+}
+
+.admin-chat-bubble {
+  max-width: 85%;
+  width: fit-content;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.admin-chat-bubble.autor-cliente {
+  align-self: flex-start;
+  background-color: #08090B;
+  border: 1px solid rgba(67, 67, 65, 0.55);
+  color: #BDB9A7;
+}
+
+.admin-chat-bubble.autor-admin {
+  align-self: flex-end;
+  background-color: rgba(115, 87, 166, 0.16);
+  border: 1px solid rgba(115, 87, 166, 0.45);
+  color: #F2EFE9;
+}
+
+.admin-chat-meta {
+  font-size: 0.7rem;
+  color: #85887C;
+  margin-bottom: 0.3rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.admin-chat-text {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  margin: 0;
 }
