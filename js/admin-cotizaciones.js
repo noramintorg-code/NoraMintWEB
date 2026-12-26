@@ -1,6 +1,4 @@
-// =========================================
-// MÓDULO: GESTIÓN DE COTIZACIONES — SUPABASE
-// =========================================
+
 let filtroEstadoActivo = 'Todas';
 let cotizacionActualId = null;
 
