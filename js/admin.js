@@ -148,7 +148,7 @@ async function cargarDatos() {
       window.sb.from('proyectos').select('*, proyecto_comentarios(*)').order('fecha_inicio', { ascending: false }),
       window.sb.from('portafolio').select('*').order('created_at', { ascending: false }),
       window.sb.from('resenas').select('*').order('created_at', { ascending: false }),
-      window.sb.from('tickets').select('*').order('created_at', { ascending: false }),
+      window.sb.from('tickets').select('*, ticket_mensajes(*)').order('created_at', { ascending: false }),
       state.usuario
         ? window.sb.from('perfiles').select('*').eq('id', state.usuario.id).maybeSingle()
         : Promise.resolve({ data: null })
@@ -169,7 +169,12 @@ async function cargarDatos() {
     }));
     state.portafolio = resPort.data || [];
     state.resenas = resRes.data || [];
-    state.tickets = resTick.data || [];
+    state.tickets = (resTick.data || []).map((t) => ({
+    ...t,
+    ticket_mensajes: (t.ticket_mensajes || []).sort(
+    (a, b) => new Date(a.created_at) - new Date(b.created_at)
+  )
+}));
     state.perfil = resPerf.data || null;
 
     console.log('Cotizaciones cargadas desde Supabase:', state.cotizaciones);
