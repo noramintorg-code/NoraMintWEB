@@ -1,5 +1,5 @@
 // =========================================
-// MÓDULO: SOPORTE / TICKETS (PANEL ADMIN) — SUPABASE
+// MÓDULO: SOPORTE / TICKETS (PANEL ADMIN) — SUPABASE + REALTIME
 // =========================================
 let filtroTicketEstado = 'Todos';
 let ticketActualId = null;
@@ -153,11 +153,19 @@ window.abrirModalTicket = function (id) {
   bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDetalleTicket')).show();
 };
 
+document.getElementById('modalDetalleTicket')?.addEventListener('hidden.bs.modal', () => {
+  ticketActualId = null;
+});
+
 function pintarHiloAdmin(ticket) {
   const contenedor = document.getElementById('tickModalMensajes');
   if (!contenedor) return;
 
-  contenedor.innerHTML = (ticket.ticket_mensajes || [])
+  const mensajes = [...(ticket.ticket_mensajes || [])].sort(
+    (a, b) => new Date(a.created_at) - new Date(b.created_at)
+  );
+
+  contenedor.innerHTML = mensajes
     .map(
       (m) => `
       <div class="admin-chat-bubble autor-${m.autor}">
@@ -286,3 +294,38 @@ btnLimpiarSop?.addEventListener('click', () => {
 
 document.getElementById('buscadorSoporte')?.addEventListener('input', renderizarSoporte);
 document.getElementById('filtroPrioridadSoporte')?.addEventListener('change', renderizarSoporte);
+
+// =========================================
+// CHAT EN TIEMPO REAL (SUPABASE REALTIME)
+// =========================================
+function iniciarRealtimeSoporte() {
+  if (!window.sb) return;
+
+  window.sb
+    .channel('noramint-soporte-realtime')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'ticket_mensajes' },
+      async () => {
+        if (ticketActualId) {
+          await refrescarTicketEnModal();
+        } else {
+          await cargarDatos();
+        }
+      }
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'tickets' },
+      async () => {
+        if (ticketActualId) {
+          await refrescarTicketEnModal();
+        } else {
+          await cargarDatos();
+        }
+      }
+    )
+    .subscribe();
+}
+
+document.addEventListener('DOMContentLoaded', iniciarRealtimeSoporte);

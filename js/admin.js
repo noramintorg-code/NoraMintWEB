@@ -12,7 +12,6 @@ let tabActiva = 'estatus';
 let solicitudesChart = null;
 let serviciosChart = null;
 
-
 const titulos = {
   dashboard: 'Dashboard',
   cotizaciones: 'Cotizaciones',
@@ -47,7 +46,6 @@ function cambiarVista(vistaId) {
 document.querySelectorAll('[data-view]').forEach((el) => {
   el.addEventListener('click', () => cambiarVista(el.dataset.view));
 });
-
 
 function formatearFecha(fechaISO) {
   if (!fechaISO) return '—';
@@ -133,7 +131,6 @@ async function verificarSesion() {
   await cargarDatos();
 }
 
-
 async function cargarDatos() {
   const statusEl = document.getElementById('dbStatusText');
   const endpointEl = document.getElementById('apiEndpointLabel');
@@ -170,26 +167,23 @@ async function cargarDatos() {
     state.portafolio = resPort.data || [];
     state.resenas = resRes.data || [];
     state.tickets = (resTick.data || []).map((t) => ({
-    ...t,
-    ticket_mensajes: (t.ticket_mensajes || []).sort(
-    (a, b) => new Date(a.created_at) - new Date(b.created_at)
-  )
-}));
+      ...t,
+      ticket_mensajes: (t.ticket_mensajes || []).sort(
+        (a, b) => new Date(a.created_at) - new Date(b.created_at)
+      )
+    }));
     state.perfil = resPerf.data || null;
 
-    console.log('Cotizaciones cargadas desde Supabase:', state.cotizaciones);
-
     if (statusEl) {
-      statusEl.textContent = resCot.error ? 'Error en cotizaciones' : 'Conectada (Supabase)';
+      statusEl.textContent = resCot.error ? 'Error de permisos' : 'Conectada (Supabase)';
     }
   } catch (error) {
-    console.error('Error general al cargar datos de Supabase:', error);
+    console.error('Error al cargar datos de Supabase:', error);
     if (statusEl) statusEl.textContent = 'Error de conexión';
   }
 
   renderizarTodo();
 }
-
 
 function renderizarKPIs() {
   const lista = state.cotizaciones;
@@ -366,7 +360,6 @@ function actualizarGraficas() {
     serviciosChart.update();
   }
 }
-
 
 function renderizarTodo() {
   renderizarKPIs();

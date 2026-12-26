@@ -53,7 +53,7 @@ document.querySelectorAll('.support-tab').forEach((btn) => {
 });
 
 // =========================================
-// 1. CREAR NUEVO TICKET
+// 1. CREAR NUEVO TICKET (VÍA RPC SEGURA)
 // =========================================
 const formNuevo = document.getElementById('formNuevoTicket');
 const boxConfirmacion = document.getElementById('ticketConfirmacion');
@@ -73,33 +73,18 @@ formNuevo?.addEventListener('submit', async (e) => {
   const descripcionInicial = document.getElementById('ticketDescripcion').value.trim();
 
   try {
-    // 1. Insertar ticket
-    const { data: ticketCreado, error: errTicket } = await window.sb
-      .from('tickets')
-      .insert([{
-        folio,
-        cliente: document.getElementById('ticketNombre').value.trim(),
-        correo: correoCliente,
-        telefono: document.getElementById('ticketTelefono').value.trim(),
-        servicio: document.getElementById('ticketServicio').value,
-        prioridad: document.getElementById('ticketPrioridad').value,
-        asunto: document.getElementById('ticketAsunto').value.trim()
-      }])
-      .select('id')
-      .single();
+    const { error: errTicket } = await window.sb.rpc('crear_ticket_publico', {
+      p_folio: folio,
+      p_cliente: document.getElementById('ticketNombre').value.trim(),
+      p_correo: correoCliente,
+      p_telefono: document.getElementById('ticketTelefono').value.trim(),
+      p_servicio: document.getElementById('ticketServicio').value,
+      p_prioridad: document.getElementById('ticketPrioridad').value,
+      p_asunto: document.getElementById('ticketAsunto').value.trim(),
+      p_descripcion: descripcionInicial
+    });
 
     if (errTicket) throw errTicket;
-
-    // 2. Insertar primer mensaje del hilo
-    const { error: errMsg } = await window.sb
-      .from('ticket_mensajes')
-      .insert([{
-        ticket_id: ticketCreado.id,
-        autor: 'cliente',
-        texto: descripcionInicial
-      }]);
-
-    if (errMsg) throw errMsg;
 
     folioActivo = folio;
     correoActivo = correoCliente;
@@ -148,9 +133,9 @@ const formBuscar = document.getElementById('formBuscarTicket');
 const buscarFeedback = document.getElementById('buscarFeedback');
 const cardResultado = document.getElementById('resultadoTicket');
 
-async function buscarYMostrarTicket(folioInput, correoInput) {
+async function buscarYMostrarTicket(folioInput, correoInput, silencioso = false) {
   const ahora = Date.now();
-  if (ahora < bloqueoHasta) {
+  if (!silencioso && ahora < bloqueoHasta) {
     const segs = Math.ceil((bloqueoHasta - ahora) / 1000);
     buscarFeedback.className = 'mt-3 support-alert support-alert-error';
     buscarFeedback.textContent = `Demasiados intentos fallidos. Espera ${segs} segundos e intenta de nuevo.`;
@@ -159,12 +144,14 @@ async function buscarYMostrarTicket(folioInput, correoInput) {
 
   const folioLimpio = (folioInput || '').trim().toUpperCase();
   const correoLimpio = (correoInput || '').trim().toLowerCase();
-  buscarFeedback.classList.add('d-none');
+  if (!silencioso) buscarFeedback.classList.add('d-none');
 
   if (!folioLimpio || !correoLimpio) {
-    cardResultado.classList.add('d-none');
-    buscarFeedback.className = 'mt-3 support-alert support-alert-error';
-    buscarFeedback.textContent = 'Ingresa tu folio y el correo electrónico con el que abriste el ticket.';
+    if (!silencioso) {
+      cardResultado.classList.add('d-none');
+      buscarFeedback.className = 'mt-3 support-alert support-alert-error';
+      buscarFeedback.textContent = 'Ingresa tu folio y el correo electrónico con el que abriste el ticket.';
+    }
     return;
   }
 
@@ -177,6 +164,7 @@ async function buscarYMostrarTicket(folioInput, correoInput) {
     if (error) throw error;
 
     if (!ticket) {
+      if (silencioso) return;
       intentosFallidos++;
       cardResultado.classList.add('d-none');
       buscarFeedback.className = 'mt-3 support-alert support-alert-error';
@@ -200,8 +188,10 @@ async function buscarYMostrarTicket(folioInput, correoInput) {
     pintarDetalleTicket(ticket);
   } catch (err) {
     console.error('Error al consultar ticket:', err);
-    buscarFeedback.className = 'mt-3 support-alert support-alert-error';
-    buscarFeedback.textContent = 'Error al consultar el ticket. Intenta de nuevo.';
+    if (!silencioso) {
+      buscarFeedback.className = 'mt-3 support-alert support-alert-error';
+      buscarFeedback.textContent = 'Error al consultar el ticket. Intenta de nuevo.';
+    }
   }
 }
 
@@ -220,13 +210,17 @@ function pintarDetalleTicket(ticket) {
   badgeEstado.className = `status-pill ${claseEstado(ticket.estado)}`;
 
   const hilo = document.getElementById('resMensajes');
-  hilo.innerHTML = (ticket.mensajes || [])
+  const mensajes = [...(ticket.mensajes || [])].sort(
+    (a, b) => new Date(a.fecha || a.created_at) - new Date(b.fecha || b.created_at)
+  );
+
+  hilo.innerHTML = mensajes
     .map(
       (m) => `
       <div class="chat-bubble autor-${m.autor} text-break">
         <div class="chat-meta">
           <strong>${m.autor === 'admin' ? 'Soporte Noramint' : escaparHTML(ticket.cliente)}</strong>
-          <span>${formatearFechaHora(m.fecha)}</span>
+          <span>${formatearFechaHora(m.fecha || m.created_at)}</span>
         </div>
         <p class="chat-text text-break">${escaparHTML(m.texto)}</p>
       </div>`
@@ -272,7 +266,7 @@ document.getElementById('formReplicaCliente')?.addEventListener('submit', async 
     if (error) throw error;
     if (ok) {
       inputTexto.value = '';
-      await buscarYMostrarTicket(folioActivo, correoActivo);
+      await buscarYMostrarTicket(folioActivo, correoActivo, true);
     }
   } catch (err) {
     console.error('Error al enviar réplica:', err);
@@ -287,3 +281,11 @@ if (folioURL) {
   document.getElementById('buscarFolio').value = folioURL;
   document.getElementById('buscarCorreo').focus();
 }
+
+// Refresco automático cada 5 segundos mientras el cliente tiene su chat abierto
+setInterval(() => {
+  const visible = cardResultado && !cardResultado.classList.contains('d-none');
+  if (visible && folioActivo && correoActivo) {
+    buscarYMostrarTicket(folioActivo, correoActivo, true);
+  }
+}, 5000);
