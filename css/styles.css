@@ -442,8 +442,6 @@ body {
   }
 }
 
-
-
 /* ajustes para telefono */
 @media (max-width: 575.98px) {
   .hero {
@@ -471,6 +469,7 @@ body {
     padding: 3.5rem 0;
   }
 }
+
 .testimonial-card {
   min-height: 185px;
   display: flex;
@@ -516,4 +515,21 @@ body {
   .testimonial-card .card-body > div {
     min-height: 155px;
   }
+}
+
+/* =========================================
+   EFECTO TEXT SCRAMBLE (DECODIFICACIÓN)
+   ========================================= */
+.scramble-char {
+  color: var(--accent-purple);
+  opacity: 0.9;
+}
+
+.scramble-dim {
+  color: var(--text-turtle);
+  opacity: 0.45;
+}
+.hero-dynamic-word {
+  color: var(--accent-purple-hover);
+  display: inline-block;
 }

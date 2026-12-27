@@ -1,5 +1,3 @@
-
-
 // 1. Navbar flotante
 const navbar = document.getElementById('navbar');
 if (navbar) {
@@ -44,7 +42,117 @@ function observarElementosReveal(contenedor = document) {
 }
 observarElementosReveal();
 
+// 4. Efecto Text Scramble (letras que se transforman en el texto original)
+const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_#*+=-';
 
+function animarTextoScramble(el, duracion = 900) {
+  if (!el || el.dataset.scrambling === 'true') return;
+
+  const textoOriginal = el.dataset.originalText || el.textContent.replace(/\s+/g, ' ').trim();
+  el.dataset.originalText = textoOriginal;
+  el.setAttribute('aria-label', textoOriginal);
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = textoOriginal;
+    return;
+  }
+
+  el.dataset.scrambling = 'true';
+  const longitud = textoOriginal.length;
+  const inicio = performance.now();
+  let ultimoFrame = 0;
+
+  function actualizar(ahora) {
+    const progreso = Math.min((ahora - inicio) / duracion, 1);
+
+    if (progreso < 1 && ahora - ultimoFrame < 35) {
+      requestAnimationFrame(actualizar);
+      return;
+    }
+    ultimoFrame = ahora;
+
+    const reveladas = Math.floor(progreso * longitud);
+    let html = '';
+
+    for (let i = 0; i < longitud; i++) {
+      const char = textoOriginal[i];
+
+      if (char === ' ') {
+        html += ' ';
+      } else if (i < reveladas) {
+        const safeChar = char === '&' ? '&amp;' : char === '<' ? '&lt;' : char === '>' ? '&gt;' : char;
+        html += safeChar;
+      } else {
+        const randomChar = SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+        const clase = i < reveladas + 6 ? 'scramble-char' : 'scramble-dim';
+        html += `<span class="${clase}">${randomChar}</span>`;
+      }
+    }
+
+    el.innerHTML = html;
+
+    if (progreso < 1) {
+      requestAnimationFrame(actualizar);
+    } else {
+      el.textContent = textoOriginal;
+      el.dataset.scrambling = 'false';
+    }
+  }
+
+  requestAnimationFrame(actualizar);
+}
+
+function iniciarTextosScramble() {
+  const elementos = document.querySelectorAll('[data-scramble]');
+  if (elementos.length) {
+    const scrambleObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animarTextoScramble(entry.target);
+            scrambleObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+
+    elementos.forEach((el) => scrambleObserver.observe(el));
+  }
+
+  document.querySelectorAll('[data-scramble-hover]').forEach((el) => {
+    el.addEventListener('mouseenter', () => animarTextoScramble(el, 550));
+  });
+}
+
+function iniciarPalabraHero() {
+  const el = document.getElementById('heroDynamicWord');
+  if (!el) return;
+
+  const palabras = [
+    'tecnología.',
+    'confianza.',
+    'compromiso.',
+    'honestidad.',
+    'innovación.',
+    'calidad.'
+  ];
+
+  let indice = 0;
+
+  // Efecto inicial al cargar
+  el.dataset.originalText = palabras[0];
+  animarTextoScramble(el, 700);
+
+  // Cambia de palabra cada 3 segundos
+  setInterval(() => {
+    indice = (indice + 1) % palabras.length;
+    el.dataset.originalText = palabras[indice];
+    animarTextoScramble(el, 650);
+  }, 3000);
+}
+
+// 5. Portafolio desde Supabase
 async function cargarPortafolio() {
   const grid = document.getElementById('portfolioGrid');
   if (!grid || !window.sb) return;
@@ -129,7 +237,7 @@ async function cargarPortafolio() {
   }
 }
 
-
+// 6. Banda de confianza y reseñas desde Supabase
 let intervaloResenas = null;
 
 function pintarTestimonio(resena) {
@@ -198,6 +306,8 @@ async function cargarBandaConfianza() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  iniciarTextosScramble();
+  iniciarPalabraHero();
   cargarPortafolio();
   cargarBandaConfianza();
 });
